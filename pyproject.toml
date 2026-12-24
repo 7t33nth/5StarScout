@@ -7,7 +7,7 @@ name = "starscout"
 version = "0.1.0"
 description = "Предсказываем рост оценки игрока на Transfermarkt за два года"
 requires-python = ">=3.11"
-dependencies = ["pandas", "numpy", "scipy", "scikit-learn", "pyreadr", "pyarrow", "requests", "unidecode"]
+dependencies = ["pandas", "numpy", "scipy", "scikit-learn", "pyreadr", "pyarrow", "requests", "unidecode", "matplotlib", "mplsoccer"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
