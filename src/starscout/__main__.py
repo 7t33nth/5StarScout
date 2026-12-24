@@ -2,6 +2,7 @@
 import argparse
 
 from .config import PROCESSED, ROOT
+from .data.pitchapi import run as load_pitchapi
 from .dataset import build_full
 from .evaluation.report import run_backtest, to_markdown, write_report
 from .quality import quality_report
@@ -9,7 +10,7 @@ from .quality import quality_report
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="starscout")
-    ap.add_argument("command", choices=["dataset", "backtest", "quality"])
+    ap.add_argument("command", choices=["dataset", "backtest", "quality", "pitchapi"])
     command = ap.parse_args().command
     if command == "dataset":
         df, missing = build_full()
@@ -18,6 +19,8 @@ def main() -> None:
         missing.to_csv(PROCESSED / "unmatched.csv", index=False)
         print(f"Строк: {len(df)}, файл: data/processed/dataset.parquet")
         print(f"Не найдено на Transfermarkt: {len(missing)}, список: data/processed/unmatched.csv")
+    elif command == "pitchapi":
+        load_pitchapi()
     elif command == "quality":
         out = ROOT / "reports" / "data_quality.md"
         out.parent.mkdir(exist_ok=True)
