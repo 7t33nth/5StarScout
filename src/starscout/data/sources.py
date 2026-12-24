@@ -14,6 +14,11 @@ PROFILES = "datalake/transfermarkt/player_profiles/player_profiles.csv"
 MAPPING = "raw-data/fbref-tm-player-mapping/output/fbref_to_tm_mapping.csv"
 
 
+def text_sha256(path: Path) -> str:
+    """Контрольная сумма без учёта концов строк: на Windows git может заменить LF на CRLF."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def git(*args: str) -> None:
     subprocess.run(["git", *args], check=True)
 
@@ -33,7 +38,7 @@ def load_sources(root: Path) -> tuple[Path, Path]:
     s1, s2 = clone(S1_REPO, root / "s1"), clone(S2_REPO, root / "s2")
     git("-C", str(s1), "checkout", "-q", S1_COMMIT, "--", S1_STATS, MAPPING)
     git("-C", str(s2), "checkout", "-q", S2_COMMIT, "--", PRICES, PROFILES)
-    digest = hashlib.sha256((s2 / PRICES).read_bytes()).hexdigest()
+    digest = text_sha256(s2 / PRICES)
     if digest != PRICES_SHA256:
         raise ValueError(f"Файл цен изменился: {digest}")
     return s1, s2

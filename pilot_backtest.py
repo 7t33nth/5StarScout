@@ -79,7 +79,8 @@ def load_sources(root: Path) -> tuple[Path, Path]:
     subprocess.run(["git", "-C", str(s1), "checkout", "-q", S1_COMMIT, "--",
                     "data/fb_big5_advanced_season_stats", MAPPING], check=True)
     subprocess.run(["git", "-C", str(s2), "checkout", "-q", S2_COMMIT, "--", PRICES], check=True)
-    digest = hashlib.sha256((s2 / PRICES).read_bytes()).hexdigest()
+    # На Windows git может заменить LF на CRLF, поэтому концы строк перед сверкой выравниваем
+    digest = hashlib.sha256((s2 / PRICES).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert digest == PRICES_SHA256, f"Файл цен изменился: {digest}"
     return s1, s2
 
