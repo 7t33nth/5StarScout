@@ -1,7 +1,6 @@
 """Тесты starscout.data.pitchapi без сети."""
 import gzip
 import json
-from pathlib import Path
 
 import pytest
 import requests
