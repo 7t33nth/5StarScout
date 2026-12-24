@@ -1,0 +1,105 @@
+:root{--chalk:#f5f8f4;--white:#fff;--ink:#12261d;--muted:#506259;--line:#d5ded7;--grass:#155c3b;--grass-dark:#0f4a2f;--card:#f4c531;--blue:#2356b8;--simple:#9aaba1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--chalk);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,sans-serif}
+.wrap{width:100%;max-width:980px;margin:0 auto;padding-left:20px;padding-right:20px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3,.big{font-family:"Sofia Sans Extra Condensed","Golos Text",sans-serif;line-height:1.02;margin:0}
+h1{font-size:clamp(3rem,8vw,5.4rem);font-weight:800;max-width:15ch}
+h2{font-size:clamp(2rem,5vw,2.9rem);font-weight:800;margin-bottom:12px}
+h3{font-size:1.55rem;font-weight:600;margin:36px 0 8px}
+p,li,dd{max-width:68ch}
+section.wrap{padding-top:64px;scroll-margin-top:8px}
+
+.field{position:relative;overflow:hidden;color:var(--white);padding:0 0 56px;
+  background:repeating-linear-gradient(90deg,var(--grass) 0 110px,var(--grass-dark) 110px 220px)}
+.chalk{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgb(255 255 255/.17);stroke-width:3}
+.chalk .spot{fill:rgb(255 255 255/.3);stroke:none}
+.field .wrap{position:relative}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;padding:18px 0 40px}
+nav strong{font:800 1.6rem "Sofia Sans Extra Condensed",sans-serif;margin-right:auto}
+nav a{color:var(--white);text-decoration:none;padding:6px 0}
+nav a:hover{text-decoration:underline}
+.field :focus-visible{outline-color:var(--card)}
+.lead{font-size:1.15rem;max-width:52ch;margin:20px 0 36px}
+
+/* талоны прогнозов: запись, дата проверки и сколько до неё осталось */
+.slips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.slips li{background:var(--white);color:var(--ink);padding:16px 20px 18px;border-top:8px solid var(--card);max-width:none}
+.slips .big{font-size:2.6rem;font-weight:800;display:block}
+.slips span{display:block;color:var(--muted)}
+.track{height:8px;background:var(--line);margin:12px 0 4px}
+.track i{display:block;height:100%;background:var(--grass)}
+
+.seasons{display:flex;gap:8px;margin-top:20px}
+button,input,select{font:inherit;color:inherit}
+.seasons button,.more{background:var(--white);border:2px solid var(--grass);border-radius:999px;padding:8px 20px;cursor:pointer;font-weight:500}
+.seasons button[aria-pressed="true"]{background:var(--grass);color:var(--white)}
+.note{color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.filters label{display:flex;flex-direction:column;font-size:.875rem;color:var(--muted);gap:2px}
+input,select{background:var(--white);border:1px solid #93a89b;border-radius:6px;padding:9px 10px;font-size:1rem;color:var(--ink);width:100%}
+.count{color:var(--muted);margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:.875rem;font-weight:500;color:var(--muted);vertical-align:bottom}
+.players{background:var(--white);border-top:3px solid var(--ink)}
+.players tbody tr{cursor:pointer}
+.players tbody tr:hover{background:#eaf2ec}
+.players .rank{font:800 1.7rem "Sofia Sans Extra Condensed",sans-serif;width:64px;text-align:center}
+.players .top .rank{background:var(--card)}
+.players button{background:none;border:0;padding:0;font-weight:700;cursor:pointer;text-align:left}
+.players small{display:block;color:var(--muted);font-size:.875rem}
+.more{margin-top:16px}
+
+.band{background:var(--white);border-block:1px solid var(--line);margin-top:72px;padding:56px 0 48px}
+.bars{margin:20px 0}
+.bars h4{margin:18px 0 6px;font-size:1rem}
+.bar{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:5px 0;font-size:.9rem}
+.bar i{display:block;height:18px;background:var(--simple)}
+.bar.full i{background:var(--grass)}
+.scroll{overflow-x:auto}
+.exam{min-width:520px}
+.exam .full{font-weight:700}
+.weak li{margin-bottom:6px}
+
+.entry{border-left:8px solid var(--card);background:var(--white);padding:14px 18px;margin:14px 0}
+.entry b{font:800 1.6rem "Sofia Sans Extra Condensed",sans-serif}
+.entry p{margin:4px 0;max-width:none}
+code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.steps li{margin-bottom:10px}
+dt{font-weight:700;margin-top:14px}
+dd{margin:0}
+footer{padding-top:56px;padding-bottom:40px;color:var(--muted);font-size:.9rem}
+
+dialog{width:min(620px,100%);max-height:92vh;border:0;border-top:10px solid var(--card);padding:20px 22px 28px;color:var(--ink);background:var(--white)}
+dialog::backdrop{background:rgb(8 38 24/.65)}
+dialog h3:first-of-type{margin-top:24px}
+dialog h2{margin:0}
+.close{float:right;background:var(--chalk);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.stat{display:grid;grid-template-columns:minmax(0,190px) 1fr 30px;gap:10px;align-items:center;font-size:.9rem;margin:3px 0}
+.stat .track{margin:0;height:10px}
+.stat b{text-align:right}
+.similar{list-style:none;padding:0}
+.similar li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0;max-width:none}
+.similar span{color:var(--muted);font-size:.875rem;display:block}
+
+@media (max-width:640px){
+  nav{padding-bottom:32px;gap:2px 16px;font-size:.95rem}
+  nav strong{flex-basis:100%}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters label:first-child{grid-column:1/-1}
+  .players thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .players,.players tbody{display:block}
+  .players tr{display:grid;grid-template-columns:56px auto auto 1fr;column-gap:10px;border-bottom:1px solid var(--line)}
+  .players td{border:0;padding:0;font-size:.875rem;color:var(--muted)}
+  .players .rank{grid-row:span 2;color:var(--ink);display:flex;align-items:center;justify-content:center;width:auto}
+  .players .who{grid-column:2/-1;color:var(--ink);font-size:1rem;padding-top:8px}
+  .players .who+td{grid-column:2}
+  .players tr td:nth-child(n+3){padding-bottom:8px}
+  .bar{grid-template-columns:96px 1fr 44px}
+  .stat{grid-template-columns:minmax(0,130px) 1fr 30px}
+  dialog{max-width:100%;max-height:100%;height:100%;margin:0}
+}

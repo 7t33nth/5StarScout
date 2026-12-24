@@ -1,0 +1,29 @@
+"""Собирает сайт из записей журнала и локальных данных."""
+import json
+import subprocess
+from pathlib import Path
+
+from ..analytics.bridge import read_pitchapi
+from ..config import ROOT
+from ..dataset import build_full
+from .forecast import LIVE_SEASON, live_rows, s6_missing, with_live_season
+from .record import PUBLIC
+from .site import SITE, build_site
+
+
+def publish_site(out: Path = SITE) -> Path:
+    history = build_full()[0]
+    df, missing = with_live_season(history)
+    # xT в PitchAPI свой для каждого матча: складываем и переносим на ID Transfermarkt
+    rows = live_rows(history)[0].dropna(subset=["player_id"]).drop_duplicates("pitch_id")
+    xt = read_pitchapi().groupby("player_id")["possession_value.xt_total"].sum()
+    threat = xt.set_axis(xt.index.map(dict(zip(rows.pitch_id, rows.player_id, strict=True))))
+    threat = threat[threat.index.notna()]
+    entries = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PUBLIC.glob("*.json"))]
+    sums = (PUBLIC / "SHA256SUMS").read_text(encoding="utf-8").split()
+    commit = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%H", "--", "journal"],
+                            capture_output=True, text=True, check=True).stdout.strip()
+    report = json.loads((ROOT / "reports" / "exam.json").read_text(encoding="utf-8"))
+    not_found = {2025: s6_missing(history, 2025), LIVE_SEASON: int((missing.minutes >= 900).sum())}
+    return build_site(df, entries, report, dict(zip(sums[1::2], sums[::2], strict=True)), threat,
+                      commit, not_found, out)
