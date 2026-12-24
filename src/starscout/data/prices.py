@@ -45,6 +45,7 @@ def attach_prices(df: pd.DataFrame, prices: pd.DataFrame, unlocked: bool | None 
     """
     unlocked = protocol_frozen() if unlocked is None else unlocked
     df = df.reset_index(drop=True).copy()
+    prices = prices.sort_values("price_date")  # этого требует merge_asof
     # Если даты решения ещё не было в данных, цена «из будущего» неизвестна
     last_known = prices.price_date.max() + pd.Timedelta(days=FUTURE_MARGIN)
     locked = df.season.isin(EXAM_SEASONS) & (not unlocked)
