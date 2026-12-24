@@ -1,10 +1,13 @@
 """Экзамен на сезонах 2022/23 и 2023/24: запускается один раз и только после тега protocol-frozen."""
+import hashlib
 import json
 from pathlib import Path
 
 import pandas as pd
 
-from ..config import EXAM_SEASONS, MAX_AGE, MIN_MINUTES, PRICE_MAX, PRICE_MIN, ROOT
+from ..config import EXAM_SEASONS, MAX_AGE, MIN_MINUTES, PRICE_MAX, PRICE_MIN, RAW, ROOT
+from ..data.fbref_s6 import S6_FILE
+from ..dataset import MANUAL_MATCHES, build_full
 from ..features.build import feature_sets
 from ..guard import check_test_seasons
 from .backtest import season_label, walk_forward
@@ -12,16 +15,41 @@ from .metrics import mean_ic, paired_bootstrap, season_metrics, spearman
 
 REPORT = ROOT / "reports" / "exam.md"
 
+# Версии файлов из протокола. S1 и S2 закреплены коммитами в data/sources.py
+EXAM_FILES = {
+    S6_FILE: "298ee166002a5fc8759000d8c739cd046c85adbea51f2a17716cbdb19725db45",
+    "player_valuations.csv": "9caf4ff707905f71463a04253c5ac640b3ff9575e07912fd7c50365697efa47d",
+}
+
+
+class ExamDataError(RuntimeError):
+    """Данные не те, что записаны в протоколе."""
+
 
 class ExamAlreadyRunError(RuntimeError):
     """Отчёт экзамена уже есть: второй запуск не допускается."""
 
 
-def missing_outcomes(df: pd.DataFrame, seasons: tuple[int, ...]) -> dict[str, int]:
+def missing_outcomes(df: pd.DataFrame, seasons: tuple[int, ...]) -> dict[str, list[dict]]:
     """Кандидаты без оценки через два года: они не должны исчезать молча."""
     cand = df[df.season.isin(seasons) & (df.age <= MAX_AGE) & (df.minutes >= MIN_MINUTES)
               & df.price_now.between(PRICE_MIN, PRICE_MAX)]
-    return {season_label(s): int(g.price_2y.isna().sum()) for s, g in cand.groupby("season")}
+    return {season_label(s): g[g.price_2y.isna()].sort_values("name")[["name", "club"]].to_dict("records")
+            for s, g in cand.groupby("season")}
+
+
+def check_exam_files(root: Path = RAW, manual: Path = MANUAL_MATCHES, expected: dict = EXAM_FILES) -> None:
+    """Экзамен считается только на файлах из протокола и без ручных соответствий."""
+    for name, digest in expected.items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+            raise ExamDataError(f"Файл не тот, что в протоколе: {name}")
+    if manual.exists():
+        raise ExamDataError(f"Протокол не допускает ручных соответствий на экзамене: {manual}")
+
+
+def load_exam_data() -> pd.DataFrame:
+    check_exam_files()
+    return build_full()[0]
 
 
 def verdict(wins: int, total: int) -> str:
@@ -68,7 +96,9 @@ def to_markdown(result: dict) -> str:
         b = result[key]
         lines.append(f"- Бутстрэп {label}: {b['diff']:+.3f}, интервал {b['lo']:+.3f}…{b['hi']:+.3f}.")
     lines += ["", "## Кандидаты без оценки через два года", ""]
-    lines += [f"- {season}: {n}." for season, n in result["missing_outcomes"].items()]
+    for season, players in result["missing_outcomes"].items():
+        lines.append(f"- {season}: {len(players)}.")
+        lines += [f"  - {p['name']} ({p['club']})" for p in players]
     return "\n".join(lines) + "\n"
 
 
