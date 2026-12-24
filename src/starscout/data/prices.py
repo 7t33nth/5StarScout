@@ -7,6 +7,9 @@ from ..config import CUTOFF, EXAM_SEASONS, MAX_PRICE_AGE
 from ..guard import protocol_frozen
 from .sources import MAPPING, PRICES
 
+# Выгрузка может обрываться чуть раньше 15 июля: S4 заканчивается 12.06.2026
+FUTURE_MARGIN = 45  # дней
+
 # Название колонки -> сдвиг в годах относительно даты решения
 SHIFTS = {"prev": -1, "now": 0, "1y": 1, "2y": 2, "3y": 3}
 
@@ -42,12 +45,15 @@ def attach_prices(df: pd.DataFrame, prices: pd.DataFrame, unlocked: bool | None 
     """
     unlocked = protocol_frozen() if unlocked is None else unlocked
     df = df.reset_index(drop=True).copy()
+    # Если даты решения ещё не было в данных, цена «из будущего» неизвестна
+    last_known = prices.price_date.max() + pd.Timedelta(days=FUTURE_MARGIN)
     locked = df.season.isin(EXAM_SEASONS) & (not unlocked)
     for name, shift in SHIFTS.items():
         found = price_at(df, prices, shift)
         df[f"price_{name}"], df[f"date_{name}"] = found.value, found.price_date
         if shift > 0:  # цена из будущего относительно даты решения
-            df.loc[locked, [f"price_{name}", f"date_{name}"]] = None
+            cutoff = pd.to_datetime((df.season + shift).astype(str) + "-" + CUTOFF)
+            df.loc[locked | (cutoff > last_known), [f"price_{name}", f"date_{name}"]] = None
     return df
 
 
