@@ -7,6 +7,7 @@ env
 # Документы
 *.md
 !RESEARCH_PROTOCOL.md
+!TRANSFER_CHECK_PLAN.md
 
 # Данные
 /data/
