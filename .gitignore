@@ -9,7 +9,7 @@ env
 !RESEARCH_PROTOCOL.md
 
 # Данные
-data/
+/data/
 5StarScout_data/
 pitchapi_check/
 pilot_report.json
@@ -41,3 +41,4 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+*.egg-info/

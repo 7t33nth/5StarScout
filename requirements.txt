@@ -13,3 +13,4 @@ jupyter
 nbconvert
 pytest
 ruff
+-e .
