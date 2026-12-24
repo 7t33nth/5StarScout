@@ -2,7 +2,15 @@
 import pandas as pd
 
 from starscout.data.fbref_s6 import COLUMNS, drop_duplicate_rows, season_end_year, to_club_rows
-from starscout.data.matching import from_profiles, match_players, normalize_name, read_manual, unique_pairs, unmatched
+from starscout.data.matching import (
+    drop_wrong_birth_year,
+    from_profiles,
+    match_players,
+    normalize_name,
+    read_manual,
+    unique_pairs,
+    unmatched,
+)
 from starscout.data.prices import attach_prices
 from starscout.data.valuations import combine_prices, compare_on_common_dates, read_valuations
 
@@ -173,3 +181,10 @@ def test_attach_prices_future_empty_when_cutoff_far():
     assert out.price_now.iloc[0] == 1000000.0
     assert pd.isna(out.price_1y.iloc[0])
     assert pd.isna(out.date_1y.iloc[0])
+
+
+def test_mapping_with_wrong_birth_year_is_dropped():
+    """Пара из S3 отбрасывается, если в профиле другой год рождения."""
+    table = pd.DataFrame({"name_key": ["a", "b", "c"], "born": [1997.0, 1997.0, 1997.0], "player_id": [1, 2, 3]})
+    profiles = pd.DataFrame({"player_id": [1, 2, 3], "date_of_birth": ["1998-01-01", "1988-05-05", None]})
+    assert drop_wrong_birth_year(table, profiles).player_id.tolist() == [1, 3]
