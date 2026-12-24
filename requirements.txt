@@ -1,0 +1,15 @@
+pandas
+numpy
+scipy
+scikit-learn
+lightgbm
+pyreadr
+pyarrow
+requests
+unidecode
+matplotlib
+mplsoccer
+jupyter
+nbconvert
+pytest
+ruff

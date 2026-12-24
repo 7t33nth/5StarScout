@@ -1,0 +1,43 @@
+# Ключи и настройки окружения
+.env
+.env.*
+env
+!.env.example
+
+# Документы
+*.md
+!RESEARCH_PROTOCOL.md
+
+# Данные
+data/
+5StarScout_data/
+pitchapi_check/
+pilot_report.json
+*.csv
+*.parquet
+*.xlsx
+*.zip
+*.db
+*.sqlite
+
+# Обученные модели
+*.pkl
+*.joblib
+
+# Служебные файлы Python и Jupyter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Редактор, система, логи
+.vscode/
+.idea/
+graphify-out/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
