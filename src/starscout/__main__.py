@@ -9,11 +9,15 @@ from .evaluation.exam import run_exam
 from .evaluation.exam import to_markdown as exam_markdown
 from .evaluation.report import run_backtest, to_markdown, write_report
 from .quality import quality_report
+from .service.site import build_site
+from .service.update import update
+
+COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update"]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="starscout")
-    ap.add_argument("command", choices=["dataset", "backtest", "quality", "pitchapi", "analyze", "exam"])
+    ap.add_argument("command", choices=COMMANDS)
     command = ap.parse_args().command
     if command == "dataset":
         df, missing = build_full()
@@ -31,6 +35,10 @@ def main() -> None:
         print(out.read_text(encoding="utf-8"))
     elif command == "exam":
         print(exam_markdown(run_exam(lambda: build_full()[0])))
+    elif command == "site":
+        print(f"Сайт собран: {build_site(build_full()[0])}")
+    elif command == "update":
+        print(f"Добавлено матчей: {update()}")
     elif command == "quality":
         out = ROOT / "reports" / "data_quality.md"
         out.parent.mkdir(exist_ok=True)
