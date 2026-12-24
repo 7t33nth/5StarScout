@@ -30,6 +30,16 @@ def from_mapping(s1_players: pd.DataFrame, mapping: pd.DataFrame) -> pd.DataFram
     return ids[KEY + ["player_id"]].assign(method="mapping")
 
 
+def drop_wrong_birth_year(table: pd.DataFrame, profiles: pd.DataFrame) -> pd.DataFrame:
+    """Убирает пары, где год рождения в профиле Transfermarkt другой: в таблице S3 есть ошибки.
+
+    Расхождение в 1 год допускается, пустая дата рождения не считается ошибкой.
+    """
+    born = pd.to_datetime(profiles.date_of_birth, errors="coerce").dt.year
+    known = table.player_id.map(dict(zip(profiles.player_id, born, strict=True)))
+    return table[known.isna() | ((known - table.born).abs() <= 1)]
+
+
 def from_profiles(profiles: pd.DataFrame) -> pd.DataFrame:
     """profiles: player_id, player_name, date_of_birth из S2."""
     names = profiles.player_name.str.replace(r"\s*\(\d+\)$", "", regex=True)  # «Miroslav Klose (10)»
