@@ -15,6 +15,7 @@ pitchapi_check/
 pilot_report.json
 *.csv
 *.parquet
+!pitchapi_data/*.parquet
 *.xlsx
 *.zip
 *.db
