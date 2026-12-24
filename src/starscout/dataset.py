@@ -9,7 +9,14 @@ import pandas as pd
 
 from .config import RAW, ROOT
 from .data.fbref_s6 import S6_FILE, read_raw, to_club_rows
-from .data.matching import from_mapping, from_profiles, match_players, read_manual, unmatched
+from .data.matching import (
+    drop_wrong_birth_year,
+    from_mapping,
+    from_profiles,
+    match_players,
+    read_manual,
+    unmatched,
+)
 from .data.player_seasons import add_touch_share, build_player_seasons, merge_clubs, read_table, to_per_90
 from .data.prices import add_prices, attach_prices, read_mapping, read_prices
 from .data.sources import PROFILES, load_sources
@@ -28,8 +35,8 @@ def matched_s6_rows(root: Path, s1: Path, s2: Path) -> pd.DataFrame:
     """Строки S6 (игрок × клуб × сезон) с найденными игроками Transfermarkt."""
     rows = to_club_rows(read_raw(root / S6_FILE))
     profiles = pd.read_csv(s2 / PROFILES, usecols=["player_id", "player_name", "date_of_birth"])
-    sources = [read_manual(MANUAL_MATCHES),
-               from_mapping(read_table(s1, "player_standard"), read_mapping(s1)),
+    mapped = from_mapping(read_table(s1, "player_standard"), read_mapping(s1))
+    sources = [read_manual(MANUAL_MATCHES), drop_wrong_birth_year(mapped, profiles),
                from_profiles(profiles)]
     return match_players(rows, sources)
 
