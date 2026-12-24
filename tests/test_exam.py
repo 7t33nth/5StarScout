@@ -1,4 +1,6 @@
 """Код экзамена проверяется только на искусственных данных."""
+import hashlib
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -6,7 +8,14 @@ import pytest
 from starscout.config import METRICS
 from starscout.data.prices import attach_prices
 from starscout.evaluation.analysis import analysis_report
-from starscout.evaluation.exam import ExamAlreadyRunError, run_exam, to_markdown, verdict
+from starscout.evaluation.exam import (
+    ExamAlreadyRunError,
+    ExamDataError,
+    check_exam_files,
+    run_exam,
+    to_markdown,
+    verdict,
+)
 from starscout.features.build import add_features
 from starscout.guard import ExamLockedError
 
@@ -56,6 +65,20 @@ def test_exam_runs_once(unlocked, tmp_path):
     assert "## Кандидаты без оценки" in to_markdown(result)
     with pytest.raises(ExamAlreadyRunError):
         run_exam(synthetic, report=report)
+
+
+def test_exam_accepts_only_protocol_files(tmp_path):
+    data, manual = tmp_path / "s6.csv", tmp_path / "manual_matches.csv"
+    data.write_bytes(b"a;b")
+    expected = {data.name: hashlib.sha256(b"a;b").hexdigest()}
+    check_exam_files(tmp_path, manual, expected)
+    manual.write_text("player,born,player_id")
+    with pytest.raises(ExamDataError):
+        check_exam_files(tmp_path, manual, expected)
+    manual.unlink()
+    data.write_bytes(b"a;c")
+    with pytest.raises(ExamDataError):
+        check_exam_files(tmp_path, manual, expected)
 
 
 def test_verdict():

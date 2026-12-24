@@ -6,7 +6,7 @@ from .config import PROCESSED, ROOT
 from .data.pitchapi import run as load_pitchapi
 from .dataset import build_full
 from .evaluation.analysis import analysis_report
-from .evaluation.exam import run_exam
+from .evaluation.exam import load_exam_data, run_exam
 from .evaluation.exam import to_markdown as exam_markdown
 from .evaluation.report import run_backtest, to_markdown, write_report
 from .quality import quality_report
@@ -35,7 +35,7 @@ def main() -> None:
         out.write_text(analysis_report(build_full()[0]), encoding="utf-8")
         print(out.read_text(encoding="utf-8"))
     elif command == "exam":
-        print(exam_markdown(run_exam(lambda: build_full()[0])))
+        print(exam_markdown(run_exam(load_exam_data)))
     elif command == "site":
         print(f"Сайт собран: {build_site(build_full()[0])}")
     elif command == "update":
