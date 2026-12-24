@@ -7,7 +7,7 @@ name = "starscout"
 version = "0.1.0"
 description = "Предсказываем рост оценки игрока на Transfermarkt за два года"
 requires-python = ">=3.11"
-dependencies = ["pandas", "numpy", "scipy", "scikit-learn", "pyreadr", "pyarrow", "requests", "unidecode"]
+dependencies = ["pandas", "numpy", "scipy", "scikit-learn", "pyreadr", "pyarrow", "requests", "unidecode", "matplotlib", "mplsoccer"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -22,3 +22,6 @@ extend-exclude = ["pilot_backtest.py", "check_pitchapi.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.ipynb" = ["E501", "E702"]  # в блокнотах короткие команды графиков пишем в одну строку
