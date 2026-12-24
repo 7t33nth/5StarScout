@@ -1,6 +1,7 @@
 """Команды проекта: python -m starscout <команда>."""
 import argparse
 
+from .analytics.bridge import bridge_report
 from .config import PROCESSED, ROOT
 from .data.pitchapi import run as load_pitchapi
 from .dataset import build_full
@@ -12,7 +13,7 @@ from .quality import quality_report
 from .service.site import build_site
 from .service.update import update
 
-COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update"]
+COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge"]
 
 
 def main() -> None:
@@ -39,6 +40,11 @@ def main() -> None:
         print(f"Сайт собран: {build_site(build_full()[0])}")
     elif command == "update":
         print(f"Добавлено матчей: {update()}")
+    elif command == "bridge":
+        out = ROOT / "reports" / "bridge.md"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(bridge_report(PROCESSED / "bridge_check.csv"), encoding="utf-8")
+        print(out.read_text(encoding="utf-8"))
     elif command == "quality":
         out = ROOT / "reports" / "data_quality.md"
         out.parent.mkdir(exist_ok=True)
