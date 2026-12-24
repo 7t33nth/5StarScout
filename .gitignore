@@ -9,12 +9,14 @@ env
 !RESEARCH_PROTOCOL.md
 
 # Данные
-data/
+/data/
 5StarScout_data/
 pitchapi_check/
 pilot_report.json
 *.csv
 *.parquet
+# Статистика PitchAPI лежит только на своей машине
+/pitchapi_data/
 *.xlsx
 *.zip
 *.db
@@ -41,3 +43,4 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+*.egg-info/

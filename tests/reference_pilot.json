@@ -1,0 +1,261 @@
+{
+ "folds": [
+  {
+   "test_season": "2019/20",
+   "prediction_cutoff": "2020-07-15",
+   "train_seasons": [
+    "2017/18"
+   ],
+   "train_rows": 662,
+   "train_max_label_date": "2020-07-14",
+   "candidates": 328
+  },
+  {
+   "test_season": "2020/21",
+   "prediction_cutoff": "2021-07-15",
+   "train_seasons": [
+    "2017/18",
+    "2018/19"
+   ],
+   "train_rows": 1270,
+   "train_max_label_date": "2021-07-14",
+   "candidates": 352
+  },
+  {
+   "test_season": "2021/22",
+   "prediction_cutoff": "2022-07-15",
+   "train_seasons": [
+    "2017/18",
+    "2018/19",
+    "2019/20"
+   ],
+   "train_rows": 1893,
+   "train_max_label_date": "2022-06-29",
+   "candidates": 341
+  }
+ ],
+ "features": [
+  "age",
+  "pos_DF",
+  "pos_FW",
+  "pos_MF",
+  "league_Bundesliga",
+  "league_La Liga",
+  "league_Ligue 1",
+  "league_Premier League",
+  "league_Serie A",
+  "log_price",
+  "price_growth",
+  "no_prev_price",
+  "minutes",
+  "starts",
+  "z_goals",
+  "z_assists",
+  "z_npxg",
+  "z_xag",
+  "z_key_passes",
+  "z_sca",
+  "z_prog_passes",
+  "z_prog_carries",
+  "z_take_ons_won",
+  "z_touches",
+  "z_tackles",
+  "z_int_blocks",
+  "z_clearances",
+  "z_recoveries",
+  "z_aerials_won",
+  "touch_share",
+  "club_price"
+ ],
+ "mean_spearman": {
+  "возраст+лига+цена": 0.22,
+  "главный бейзлайн (+рост цены)": 0.249,
+  "+ минуты, голы, ассисты": 0.273,
+  "полная модель v1": 0.318
+ },
+ "pair_accuracy": {
+  "возраст+лига+цена": 0.574,
+  "главный бейзлайн (+рост цены)": 0.584,
+  "+ минуты, голы, ассисты": 0.594,
+  "полная модель v1": 0.608
+ },
+ "full_vs_baseline_by_player": {
+  "diff": 0.06901919515154209,
+  "lo": 0.02128037284544757,
+  "hi": 0.11265450257625513,
+  "share_positive": 0.997
+ },
+ "full_vs_baseline_by_club": {
+  "diff": 0.06901919515154209,
+  "lo": 0.01574376146978478,
+  "hi": 0.12232429706416509,
+  "share_positive": 0.994
+ },
+ "by_season": [
+  {
+   "season": 2020,
+   "model": "все кандидаты",
+   "n": 328,
+   "sum_ratio": 1.279,
+   "median": 0.938,
+   "doubled": 0.21,
+   "declined": 0.527,
+   "spearman": NaN,
+   "sum_ratio_wo_best": NaN
+  },
+  {
+   "season": 2020,
+   "model": "возраст+лига+цена",
+   "n": 33,
+   "sum_ratio": 2.025,
+   "median": 1.5,
+   "doubled": 0.364,
+   "declined": 0.182,
+   "spearman": 0.232,
+   "sum_ratio_wo_best": 1.784
+  },
+  {
+   "season": 2020,
+   "model": "главный бейзлайн (+рост цены)",
+   "n": 33,
+   "sum_ratio": 1.91,
+   "median": 1.5,
+   "doubled": 0.394,
+   "declined": 0.273,
+   "spearman": 0.31,
+   "sum_ratio_wo_best": 1.666
+  },
+  {
+   "season": 2020,
+   "model": "+ минуты, голы, ассисты",
+   "n": 33,
+   "sum_ratio": 1.899,
+   "median": 1.556,
+   "doubled": 0.364,
+   "declined": 0.303,
+   "spearman": 0.314,
+   "sum_ratio_wo_best": 1.667
+  },
+  {
+   "season": 2020,
+   "model": "полная модель v1",
+   "n": 33,
+   "sum_ratio": 2.463,
+   "median": 1.75,
+   "doubled": 0.424,
+   "declined": 0.182,
+   "spearman": 0.394,
+   "sum_ratio_wo_best": 2.232
+  },
+  {
+   "season": 2021,
+   "model": "все кандидаты",
+   "n": 352,
+   "sum_ratio": 1.295,
+   "median": 0.857,
+   "doubled": 0.165,
+   "declined": 0.548,
+   "spearman": NaN,
+   "sum_ratio_wo_best": NaN
+  },
+  {
+   "season": 2021,
+   "model": "возраст+лига+цена",
+   "n": 35,
+   "sum_ratio": 1.645,
+   "median": 1.333,
+   "doubled": 0.286,
+   "declined": 0.371,
+   "spearman": 0.187,
+   "sum_ratio_wo_best": 1.517
+  },
+  {
+   "season": 2021,
+   "model": "главный бейзлайн (+рост цены)",
+   "n": 35,
+   "sum_ratio": 1.988,
+   "median": 1.5,
+   "doubled": 0.286,
+   "declined": 0.343,
+   "spearman": 0.215,
+   "sum_ratio_wo_best": 1.64
+  },
+  {
+   "season": 2021,
+   "model": "+ минуты, голы, ассисты",
+   "n": 35,
+   "sum_ratio": 1.965,
+   "median": 1.5,
+   "doubled": 0.314,
+   "declined": 0.343,
+   "spearman": 0.25,
+   "sum_ratio_wo_best": 1.622
+  },
+  {
+   "season": 2021,
+   "model": "полная модель v1",
+   "n": 35,
+   "sum_ratio": 2.472,
+   "median": 1.714,
+   "doubled": 0.4,
+   "declined": 0.286,
+   "spearman": 0.291,
+   "sum_ratio_wo_best": 2.158
+  },
+  {
+   "season": 2022,
+   "model": "все кандидаты",
+   "n": 341,
+   "sum_ratio": 1.349,
+   "median": 0.889,
+   "doubled": 0.223,
+   "declined": 0.531,
+   "spearman": NaN,
+   "sum_ratio_wo_best": NaN
+  },
+  {
+   "season": 2022,
+   "model": "возраст+лига+цена",
+   "n": 34,
+   "sum_ratio": 1.687,
+   "median": 1.547,
+   "doubled": 0.353,
+   "declined": 0.382,
+   "spearman": 0.24,
+   "sum_ratio_wo_best": 1.573
+  },
+  {
+   "season": 2022,
+   "model": "главный бейзлайн (+рост цены)",
+   "n": 34,
+   "sum_ratio": 2.153,
+   "median": 1.789,
+   "doubled": 0.441,
+   "declined": 0.235,
+   "spearman": 0.223,
+   "sum_ratio_wo_best": 1.957
+  },
+  {
+   "season": 2022,
+   "model": "+ минуты, голы, ассисты",
+   "n": 34,
+   "sum_ratio": 2.219,
+   "median": 1.789,
+   "doubled": 0.441,
+   "declined": 0.206,
+   "spearman": 0.257,
+   "sum_ratio_wo_best": 2.019
+  },
+  {
+   "season": 2022,
+   "model": "полная модель v1",
+   "n": 34,
+   "sum_ratio": 1.983,
+   "median": 1.5,
+   "doubled": 0.294,
+   "declined": 0.206,
+   "spearman": 0.27,
+   "sum_ratio_wo_best": 1.749
+  }
+ ]
+}
