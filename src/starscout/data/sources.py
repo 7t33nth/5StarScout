@@ -1,4 +1,4 @@
-"""Источники S1 (статистика FBref), S3 (таблица ID) и S2 (цены) в зафиксированных версиях."""
+"""Источники S1 (статистика FBref), S3 (таблица ID) и S2 (цены и профили) в зафиксированных версиях."""
 import hashlib
 import subprocess
 from pathlib import Path
@@ -10,6 +10,7 @@ S2_REPO = "https://github.com/salimt/football-datasets"
 S2_COMMIT = "da9227e1f42baf74561324290dbf1ad2e3c00edd"
 PRICES = "datalake/transfermarkt/player_market_value/player_market_value.csv"
 PRICES_SHA256 = "e9e1868c883f0f40559127a407f5755c6a7f2e1ded1b4cec842d9185c4edb984"
+PROFILES = "datalake/transfermarkt/player_profiles/player_profiles.csv"
 MAPPING = "raw-data/fbref-tm-player-mapping/output/fbref_to_tm_mapping.csv"
 
 
@@ -31,7 +32,7 @@ def load_sources(root: Path) -> tuple[Path, Path]:
     root.mkdir(parents=True, exist_ok=True)
     s1, s2 = clone(S1_REPO, root / "s1"), clone(S2_REPO, root / "s2")
     git("-C", str(s1), "checkout", "-q", S1_COMMIT, "--", S1_STATS, MAPPING)
-    git("-C", str(s2), "checkout", "-q", S2_COMMIT, "--", PRICES)
+    git("-C", str(s2), "checkout", "-q", S2_COMMIT, "--", PRICES, PROFILES)
     digest = hashlib.sha256((s2 / PRICES).read_bytes()).hexdigest()
     if digest != PRICES_SHA256:
         raise ValueError(f"Файл цен изменился: {digest}")

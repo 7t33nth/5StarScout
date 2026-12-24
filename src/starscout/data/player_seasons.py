@@ -46,14 +46,14 @@ def add_touch_share(df: pd.DataFrame) -> pd.DataFrame:
     return df.join(share, on=["Season_End_Year", "Comp", "Squad"])
 
 
-def merge_clubs(df: pd.DataFrame) -> pd.DataFrame:
+def merge_clubs(df: pd.DataFrame, id_column: str = "fbref_id") -> pd.DataFrame:
     """Несколько клубов за сезон сводим в одну строку.
 
     Счётчики складываем, долю касаний взвешиваем по минутам,
     клуб, лигу и позицию берём там, где сыграно больше минут.
     """
     df = df.assign(share_x_min=df.touch_share * df.Min_Playing).sort_values("Min_Playing", ascending=False)
-    out = df.groupby(["Season_End_Year", "fbref_id"]).agg(
+    out = df.groupby(["Season_End_Year", id_column]).agg(
         name=("Player", "first"), pos=("Pos", "first"), club=("Squad", "first"), league=("Comp", "first"),
         clubs=("Squad", "nunique"), age=("age", "first"), minutes=("Min_Playing", "sum"),
         starts=("Starts_Playing", "sum"), share_x_min=("share_x_min", "sum"),
@@ -69,7 +69,12 @@ def build_player_seasons(s1: Path) -> pd.DataFrame:
     df["fbref_id"] = df.Url.str.extract(r"players/([0-9a-f]{8})")[0]
     df = df[df.fbref_id.notna() & (df.Min_Playing > 0)]
     df["age"] = pd.to_numeric(df.Age.astype(str).str[:2], errors="coerce")
-    out = merge_clubs(df)
+    return to_per_90(merge_clubs(df))
+
+
+def to_per_90(df: pd.DataFrame) -> pd.DataFrame:
+    """Оставляет полевых игроков и переводит счётчики в «на 90 минут»."""
+    out = df.copy()
     out["pos"] = out.pos.str[:2]
     out = out[out.pos.isin(["DF", "MF", "FW"])]  # без вратарей и строк без позиции
     for c in COUNTS:
