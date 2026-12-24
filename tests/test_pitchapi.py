@@ -122,6 +122,8 @@ def test_api_key_header(tmp_path, monkeypatch):
     assert session.headers["X-API-KEY"] == "secret"
 
     monkeypatch.delenv("PITCHAPI_API_KEY")
+    # Настоящий .env на своём ПК читать нельзя: при падении теста ключ попал бы в вывод
+    monkeypatch.setattr("starscout.data.pitchapi.read_key", lambda: "")
     plain = FakeSession()
     Client(counter=tmp_path / "c2.json", limit=5, session=plain)
     assert "X-API-KEY" not in plain.headers
