@@ -15,7 +15,8 @@ pitchapi_check/
 pilot_report.json
 *.csv
 *.parquet
-!pitchapi_data/*.parquet
+# Статистика PitchAPI лежит только на своей машине
+/pitchapi_data/
 *.xlsx
 *.zip
 *.db
