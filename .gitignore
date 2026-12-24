@@ -43,4 +43,7 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+
+# Собранный демо-сайт
+/site/
 *.egg-info/
