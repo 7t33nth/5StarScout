@@ -18,8 +18,9 @@ def top(g: pd.DataFrame, col: str) -> pd.DataFrame:
 def season_metrics(pred: pd.DataFrame, names: list[str]) -> pd.DataFrame:
     rows = []
     for t, g in pred.groupby("season"):
-        rows.append({"season": t, "model": "все кандидаты", "n": len(g), "sum_ratio": g.future.sum() / g.price_now.sum(),
-                     "median": g.growth.median(), "doubled": (g.growth >= 2).mean(), "declined": (g.growth < 1).mean()})
+        rows.append({"season": t, "model": "все кандидаты", "n": len(g),
+                     "sum_ratio": g.future.sum() / g.price_now.sum(), "median": g.growth.median(),
+                     "doubled": (g.growth >= 2).mean(), "declined": (g.growth < 1).mean()})
         for m in names:
             k = top(g, m)
             gain = (k.future - k.price_now).sort_values(ascending=False)

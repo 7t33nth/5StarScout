@@ -25,7 +25,7 @@ def assert_close(actual, expected, where="отчёт"):
             assert_close(actual[key], value, f"{where}.{key}")
     elif isinstance(expected, list):
         assert len(actual) == len(expected), where
-        for i, (a, e) in enumerate(zip(actual, expected)):
+        for i, (a, e) in enumerate(zip(actual, expected, strict=True)):
             assert_close(a, e, f"{where}[{i}]")
     elif isinstance(expected, float):
         assert actual == pytest.approx(expected, abs=0.001, nan_ok=True), where

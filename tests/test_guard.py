@@ -11,7 +11,9 @@ from starscout.guard import ExamLockedError, check_test_seasons, protocol_frozen
 
 def make_repo(path, tag: str | None = None):
     """Пустой временный репозиторий, при необходимости с тегом."""
-    run = lambda *a: subprocess.run(["git", "-C", str(path), *a], check=True, capture_output=True)
+    def run(*args):
+        subprocess.run(["git", "-C", str(path), *args], check=True, capture_output=True)
+
     run("init", "-q")
     run("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false",
         "commit", "-q", "--allow-empty", "-m", "тест")
