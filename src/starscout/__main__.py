@@ -5,13 +5,16 @@ from .analytics.bridge import bridge_report
 from .config import PROCESSED, ROOT
 from .data.pitchapi import run as load_pitchapi
 from .dataset import build_full
+from .evaluation.analysis import analysis_report
+from .evaluation.exam import run_exam
+from .evaluation.exam import to_markdown as exam_markdown
 from .evaluation.report import run_backtest, to_markdown, write_report
 from .quality import quality_report
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="starscout")
-    ap.add_argument("command", choices=["dataset", "backtest", "quality", "pitchapi", "bridge"])
+    ap.add_argument("command", choices=["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "bridge"])
     command = ap.parse_args().command
     if command == "dataset":
         df, missing = build_full()
@@ -22,6 +25,13 @@ def main() -> None:
         print(f"Не найдено на Transfermarkt: {len(missing)}, список: data/processed/unmatched.csv")
     elif command == "pitchapi":
         load_pitchapi()
+    elif command == "analyze":
+        out = ROOT / "reports" / "model_analysis.md"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(analysis_report(build_full()[0]), encoding="utf-8")
+        print(out.read_text(encoding="utf-8"))
+    elif command == "exam":
+        print(exam_markdown(run_exam(lambda: build_full()[0])))
     elif command == "bridge":
         out = ROOT / "reports" / "bridge.md"
         out.parent.mkdir(exist_ok=True)
