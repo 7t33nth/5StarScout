@@ -12,6 +12,7 @@ from starscout.evaluation.exam import (
     ExamAlreadyRunError,
     ExamDataError,
     check_exam_files,
+    missing_outcomes,
     run_exam,
     to_markdown,
     verdict,
@@ -63,6 +64,8 @@ def test_exam_runs_once(unlocked, tmp_path):
     assert result["verdict"] in report.read_text(encoding="utf-8")
     assert report.with_suffix(".json").exists()
     assert "## Кандидаты без оценки" in to_markdown(result)
+    result["missing_outcomes"] = {"2022/23": [{"name": "Игрок", "club": "Клуб"}]}
+    assert "- 2022/23: 1.\n  - Игрок (Клуб)" in to_markdown(result)
     with pytest.raises(ExamAlreadyRunError):
         run_exam(synthetic, report=report)
 
@@ -79,6 +82,15 @@ def test_exam_accepts_only_protocol_files(tmp_path):
     data.write_bytes(b"a;c")
     with pytest.raises(ExamDataError):
         check_exam_files(tmp_path, manual, expected)
+
+
+def test_players_without_outcome_are_listed():
+    df = synthetic()
+    cand = df[(df.season == 2023) & df.price_now.between(5e5, 1e7)]
+    lost = cand.index[0]
+    df.loc[lost, "price_2y"] = None
+    missing = missing_outcomes(df, (2023,))
+    assert missing == {"2022/23": [{"name": df.name[lost], "club": df.club[lost]}]}
 
 
 def test_verdict():

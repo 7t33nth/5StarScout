@@ -30,11 +30,12 @@ class ExamAlreadyRunError(RuntimeError):
     """Отчёт экзамена уже есть: второй запуск не допускается."""
 
 
-def missing_outcomes(df: pd.DataFrame, seasons: tuple[int, ...]) -> dict[str, int]:
+def missing_outcomes(df: pd.DataFrame, seasons: tuple[int, ...]) -> dict[str, list[dict]]:
     """Кандидаты без оценки через два года: они не должны исчезать молча."""
     cand = df[df.season.isin(seasons) & (df.age <= MAX_AGE) & (df.minutes >= MIN_MINUTES)
               & df.price_now.between(PRICE_MIN, PRICE_MAX)]
-    return {season_label(s): int(g.price_2y.isna().sum()) for s, g in cand.groupby("season")}
+    return {season_label(s): g[g.price_2y.isna()].sort_values("name")[["name", "club"]].to_dict("records")
+            for s, g in cand.groupby("season")}
 
 
 def check_exam_files(root: Path = RAW, manual: Path = MANUAL_MATCHES, expected: dict = EXAM_FILES) -> None:
@@ -95,7 +96,9 @@ def to_markdown(result: dict) -> str:
         b = result[key]
         lines.append(f"- Бутстрэп {label}: {b['diff']:+.3f}, интервал {b['lo']:+.3f}…{b['hi']:+.3f}.")
     lines += ["", "## Кандидаты без оценки через два года", ""]
-    lines += [f"- {season}: {n}." for season, n in result["missing_outcomes"].items()]
+    for season, players in result["missing_outcomes"].items():
+        lines.append(f"- {season}: {len(players)}.")
+        lines += [f"  - {p['name']} ({p['club']})" for p in players]
     return "\n".join(lines) + "\n"
 
 
