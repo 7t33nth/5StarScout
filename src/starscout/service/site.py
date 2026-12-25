@@ -49,14 +49,19 @@ def season_data(entry: dict, df: pd.DataFrame, season: int, threat: pd.Series | 
     xt = None if threat is None else threat_percentiles(df, threat, season)
     top = round(len(entry["players"]) * TOP_SHARE)
     players = []
+    keys = ["rank", "tm_id", "name", "club", "league", "pos", "age", "price_band"]
+    if entry.get("experiment"):
+        keys.append("price_date")  # во вторых дивизионах оценки бывают старыми
     for p in entry["players"]:
-        item = {key: p[key] for key in ("rank", "tm_id", "name", "club", "league", "pos", "age", "price_band")}
+        item = {key: p[key] for key in keys}
         item |= card(df, p["tm_id"], season)
         if xt is not None and p["tm_id"] in xt.index and pd.notna(xt[p["tm_id"]]):
             item["xt"] = int(xt[p["tm_id"]])
         players.append(item)
     keys = ("season", "cutoff", "check_date", "model_version", "git_commit")
-    return {key: entry[key] for key in keys} | {"made_on": entry["made_at"][:10], "top": top, "players": players}
+    extra = {"made_on": entry["made_at"][:10], "top": top, "players": players,
+             "experiment": bool(entry.get("experiment"))}
+    return {key: entry[key] for key in keys} | extra
 
 
 def exam_data(report: dict) -> list[dict]:
@@ -71,16 +76,25 @@ def exam_data(report: dict) -> list[dict]:
 
 def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: dict[str, str],
                threat: pd.Series | None = None, journal_commit: str = "main", not_found: dict | None = None,
-               out: Path = SITE) -> Path:
-    """entries — записи журнала; threat — xT за сезон 2025/26 по player_id."""
+               out: Path = SITE, second: pd.DataFrame | None = None, second_not_found: int | None = None,
+               second_threat: pd.Series | None = None) -> Path:
+    """entries — записи журнала; threat — xT за сезон 2025/26 по player_id.
+
+    second — таблица вторых дивизионов: карточки экспериментального списка сравнивают внутри неё.
+    """
     seasons = []
-    for entry in sorted(entries, key=lambda e: e["cutoff"], reverse=True):
+    # сначала основные списки от новых к старым, эксперимент в конце
+    order = sorted(entries, key=lambda e: e["cutoff"], reverse=True)
+    for entry in sorted(order, key=lambda e: bool(e.get("experiment"))):
         season = int(entry["cutoff"][:4])
-        data = season_data(entry, df, season, threat if season == 2026 else None)
-        name = f"{entry['season'].replace('/', '-')}.json"
+        experiment = bool(entry.get("experiment"))
+        table = second if experiment else df
+        xt = second_threat if experiment else threat if season == 2026 else None
+        data = season_data(entry, table, season, xt)
+        name = f"{entry['season'].replace('/', '-')}{'-second' if experiment else ''}.json"
         data["file"] = f"{REPO}/blob/{journal_commit}/journal/{name}"
         data["sha256"] = checksums[name]
-        data["not_found"] = (not_found or {}).get(season)
+        data["not_found"] = second_not_found if experiment else (not_found or {}).get(season)
         seasons.append(data)
     payload = {"seasons": seasons, "exam": exam_data(report), "built": str(date.today()), "repo": REPO}
     out.mkdir(parents=True, exist_ok=True)

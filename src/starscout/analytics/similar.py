@@ -24,7 +24,7 @@ def similar_players(df: pd.DataFrame, player_id: int, season: int, kind: str = "
     if len(target) != 1:
         raise ValueError(f"Нет игрока {player_id} в сезоне {season}")
     pool = df[(df.pos == target.pos.iloc[0]) & (df.season <= season) & (df.minutes >= min_minutes)
-              & (df.player_id != player_id)]
+              & df.player_id.notna() & (df.player_id != player_id)]
     matrix = pool[Z_COLUMNS].fillna(0).to_numpy()
     vector = target[Z_COLUMNS].fillna(0).to_numpy()[0]
     if kind == "style":
@@ -35,4 +35,5 @@ def similar_players(df: pd.DataFrame, player_id: int, season: int, kind: str = "
         raise ValueError(f"Неизвестный вид сходства: {kind}")
     ranked = pool.assign(score=score).sort_values("score", ascending=ascending)
     # один игрок — одна строка: берём его самый похожий сезон
-    return ranked.drop_duplicates("player_id").head(n)[["player_id", "name", "season", "club", "score"]]
+    out = ranked.drop_duplicates("player_id").head(n)[["player_id", "name", "season", "club", "score"]]
+    return out.astype({"player_id": "int64"})

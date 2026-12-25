@@ -33,7 +33,8 @@ nav a:hover{text-decoration:underline}
 .track{height:8px;background:var(--line);margin:12px 0 4px}
 .track i{display:block;height:100%;background:var(--grass)}
 
-.seasons{display:flex;gap:8px;margin-top:20px}
+.seasons{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.experiment{border:2px dashed var(--ink);background:#fdf6dc;padding:2px 18px;margin:12px 0 18px}
 button,input,select{font:inherit;color:inherit}
 .seasons button,.more{background:var(--white);border:2px solid var(--grass);border-radius:999px;padding:8px 20px;cursor:pointer;font-weight:500}
 .seasons button[aria-pressed="true"]{background:var(--grass);color:var(--white)}
@@ -52,6 +53,7 @@ th{font-size:.875rem;font-weight:500;color:var(--muted);vertical-align:bottom}
 .players .top .rank{background:var(--card)}
 .players button{background:none;border:0;padding:0;font-weight:700;cursor:pointer;text-align:left}
 .players small{display:block;color:var(--muted);font-size:.875rem}
+.players td:last-child small{font-size:.75rem}
 .more{margin-top:16px}
 
 .band{background:var(--white);border-block:1px solid var(--line);margin-top:72px;padding:56px 0 48px}

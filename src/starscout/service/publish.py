@@ -8,6 +8,8 @@ from ..config import ROOT
 from ..dataset import build_full
 from .forecast import LIVE_SEASON, live_rows, s6_missing, with_live_season
 from .record import PUBLIC
+from .second import not_found as second_lost
+from .second import read_second, second_table
 from .site import SITE, build_site
 
 
@@ -16,9 +18,15 @@ def publish_site(out: Path = SITE) -> Path:
     df, missing = with_live_season(history)
     # xT в PitchAPI свой для каждого матча: складываем и переносим на ID Transfermarkt
     rows = live_rows(history)[0].dropna(subset=["player_id"]).drop_duplicates("pitch_id")
+    second, second_pairs = second_table(history)
+    pairs = dict(zip(rows.pitch_id, rows.player_id, strict=True))
     xt = read_pitchapi().groupby("player_id")["possession_value.xt_total"].sum()
-    threat = xt.set_axis(xt.index.map(dict(zip(rows.pitch_id, rows.player_id, strict=True))))
+    threat = xt.set_axis(xt.index.map(pairs))
     threat = threat[threat.index.notna()]
+    # у вторых дивизионов свои суммы xT: игрок мог сменить лигу посреди сезона
+    second_xt = read_second().groupby("player_id")["possession_value.xt_total"].sum()
+    second_threat = second_xt.set_axis(second_xt.index.map(second_pairs))
+    second_threat = second_threat[second_threat.index.notna()]
     entries = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PUBLIC.glob("*.json"))]
     sums = (PUBLIC / "SHA256SUMS").read_text(encoding="utf-8").split()
     commit = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%H", "--", "journal"],
@@ -26,4 +34,4 @@ def publish_site(out: Path = SITE) -> Path:
     report = json.loads((ROOT / "reports" / "exam.json").read_text(encoding="utf-8"))
     not_found = {2025: s6_missing(history, 2025), LIVE_SEASON: int((missing.minutes >= 900).sum())}
     return build_site(df, entries, report, dict(zip(sums[1::2], sums[::2], strict=True)), threat,
-                      commit, not_found, out)
+                      commit, not_found, out, second, second_lost(second), second_threat)

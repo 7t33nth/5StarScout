@@ -25,8 +25,9 @@ PUBLIC = ROOT / "journal"
 DATABASE = ROOT / "data" / "journal.sqlite"
 
 
-def model_version(season: int) -> str:
-    return "v1-pitchapi" if season == LIVE_SEASON else "v1"
+def model_version(season: int, second: bool = False) -> str:
+    version = "v1-pitchapi" if season == LIVE_SEASON else "v1"
+    return version + "-second" if second else version
 
 
 def data_files(season: int) -> list[Path]:
@@ -54,9 +55,13 @@ def clean_commit(root: Path = ROOT) -> str:
 
 
 def record(ranked: pd.DataFrame, season: int, public: Path = PUBLIC, database: Path = DATABASE,
-           commit: str | None = None, data_sha256: str | None = None) -> Path:
-    """Записывает список один раз. Повторная запись того же сезона вызывает ошибку."""
-    target = public / f"{season_label(season).replace('/', '-')}.json"
+           commit: str | None = None, data_sha256: str | None = None, second: bool = False) -> Path:
+    """Записывает список один раз. Повторная запись того же сезона вызывает ошибку.
+
+    second — список вторых дивизионов: отдельный файл с пометкой «эксперимент».
+    """
+    suffix = "-second" if second else ""
+    target = public / f"{season_label(season).replace('/', '-')}{suffix}.json"
     if target.exists():
         raise FileExistsError(f"Прогноз уже записан, менять его нельзя: {target}")
     commit = commit or clean_commit()
@@ -64,7 +69,7 @@ def record(ranked: pd.DataFrame, season: int, public: Path = PUBLIC, database: P
     made_at = datetime.now(UTC).isoformat(timespec="seconds")
     cutoff = str(decision_date(season).date())
     rows = pd.DataFrame({
-        "made_at": made_at, "cutoff": cutoff, "model_version": model_version(season), "git_commit": commit,
+        "made_at": made_at, "cutoff": cutoff, "model_version": model_version(season, second), "git_commit": commit,
         "data_sha256": data_sha256, "player_id": ranked.player_id, "score": ranked.score, "rank": ranked["rank"],
         "price_used": ranked.price_now, "price_date": ranked.date_now.dt.strftime("%Y-%m-%d"),
         "price_is_estimated": 0})
@@ -78,8 +83,10 @@ def record(ranked: pd.DataFrame, season: int, public: Path = PUBLIC, database: P
                 "price_band": price_band(r.price_now), "price_date": str(r.date_now.date()),
                 "price_is_estimated": False} for _, r in ranked.iterrows()]
     entry = {"season": season_label(season), "cutoff": cutoff, "made_at": made_at,
-             "model_version": model_version(season), "git_commit": commit, "data_sha256": data_sha256,
+             "model_version": model_version(season, second), "git_commit": commit, "data_sha256": data_sha256,
              "check_date": str(decision_date(season + 2).date()), "players": players}
+    if second:
+        entry = {"experiment": True} | entry
     public.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(entry, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     sums = public / "SHA256SUMS"

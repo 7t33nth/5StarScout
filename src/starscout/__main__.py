@@ -13,11 +13,12 @@ from .evaluation.transfers import run_transfer_check
 from .quality import quality_report
 from .service.forecast import predict, with_live_season
 from .service.publish import publish_site
-from .service.record import record
+from .service.record import PUBLIC, record
+from .service.second import in_main_list, predict_second, second_table
 from .service.update import update
 
 COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge", "forecast",
-            "transfers"]
+            "transfers", "forecast-second"]
 
 
 def main() -> None:
@@ -44,6 +45,11 @@ def main() -> None:
         df = with_live_season(build_full()[0])[0]
         for season in (2025, 2026):  # запись одноразовая: повторный запуск вызовет ошибку
             print(f"Записан прогноз: {record(predict(df, season), season)}")
+    elif command == "forecast-second":
+        history = build_full()[0]
+        exclude = in_main_list(PUBLIC / "2025-26.json")
+        ranked = predict_second(history, second_table(history)[0], exclude)
+        print(f"Записан прогноз: {record(ranked, 2026, second=True)}")
     elif command == "site":
         print(f"Сайт собран: {publish_site()}")
     elif command == "update":

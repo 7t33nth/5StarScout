@@ -12,6 +12,9 @@ from .matching import normalize_name
 LEAGUES = {"Premier League": ("Premier League", "GB1"), "LaLiga": ("La Liga", "ES1"),
            "Bundesliga": ("Bundesliga", "L1"), "Serie A": ("Serie A", "IT1"), "Ligue 1": ("Ligue 1", "FR1")}
 TOP5_CODES = {code for _, code in LEAGUES.values()}
+# Вторые дивизионы: кодов турнира в S4 у них нет
+SECOND_LEAGUES = {"Championship": ("Championship", None), "LaLiga2": ("LaLiga 2", None),
+                  "2. Bundesliga": ("2. Bundesliga", None), "Serie B": ("Serie B", None), "Ligue 2": ("Ligue 2", None)}
 
 # Наша метрика -> колонки PitchAPI
 COUNT_COLUMNS = {
@@ -28,7 +31,9 @@ FORWARD_IDS = {82, 83, 87, 88, 98}
 DEFENDER_IDS = {71, 79}
 
 
-def position(position_id: float) -> str:
+def position(position_id: float) -> str | None:
+    if pd.isna(position_id):  # во вторых дивизионах позиция изредка не указана
+        return None
     number = int(position_id)
     if number in BENCH_POSITIONS:
         return BENCH_POSITIONS[number]
@@ -39,12 +44,12 @@ def position(position_id: float) -> str:
     return "MF"
 
 
-def club_rows(matches: pd.DataFrame) -> pd.DataFrame:
-    """Сумма по матчам: игрок × клуб. Только топ-5 лиг."""
-    m = matches[matches.league.isin(LEAGUES)].copy()
+def club_rows(matches: pd.DataFrame, leagues: dict = LEAGUES) -> pd.DataFrame:
+    """Сумма по матчам: игрок × клуб. По умолчанию только топ-5 лиг."""
+    m = matches[matches.league.isin(leagues)].copy()
     for name, column in COUNT_COLUMNS.items():
         m[name] = m[column].fillna(0)  # пусто значит, что действия не было
-    m["Comp"] = m.league.map(lambda x: LEAGUES[x][0])
+    m["Comp"] = m.league.map(lambda x: leagues[x][0])
     m["Pos"] = m.position_id.map(position)
     m["started"] = m.started.astype(int)
     # позиция игрока за сезон: та, на которой он провёл больше всего минут
@@ -53,7 +58,7 @@ def club_rows(matches: pd.DataFrame) -> pd.DataFrame:
     out = m.groupby(["player_id", "team", "Comp"]).agg(
         Player=("name", "first"), Min_Playing=("minutes_basic", "sum"), Starts_Playing=("started", "sum"),
         **{c: (c, "sum") for c in COUNT_COLUMNS}).reset_index()
-    out["Pos"] = out.player_id.map(dict(zip(main.player_id, main.Pos, strict=True)))
+    out["Pos"] = out.player_id.map(dict(zip(main.player_id, main.Pos, strict=True)))  # пусто, если неизвестна
     out = out[out.Min_Playing > 0].rename(columns={"player_id": "pitch_id", "team": "Squad"})
     return out.reset_index(drop=True)
 
@@ -67,14 +72,16 @@ def _similar_names(a: str, b: str) -> bool:
 
 
 def match_to_transfermarkt(rows: pd.DataFrame, profiles: pd.DataFrame, recent: pd.DataFrame,
-                           known: pd.DataFrame) -> pd.DataFrame:
+                           known: pd.DataFrame, comps: set | None = TOP5_CODES) -> pd.DataFrame:
     """Возвращает таблицу pitch_id -> player_id, method.
 
     profiles: player_id, player_name, date_of_birth. recent: оценки S4 за сезон (player_id, club_id, comp).
     known: имя и player_id игроков прошлых сезонов, уже сопоставленных по году рождения (из S6).
     Профили S2 неполные, поэтому имена из S6 тоже участвуют в поиске.
+    comps: среди каких турниров искать; None — среди всех (для вторых дивизионов).
     """
-    recent = recent[recent.comp.isin(TOP5_CODES)]
+    if comps is not None:
+        recent = recent[recent.comp.isin(comps)]
     clubs = recent.groupby("player_id").club_id.agg(set)
     names = profiles.player_name.str.replace(r"\s*\(\d+\)$", "", regex=True).map(normalize_name)
     pool = pd.concat([pd.DataFrame({"player_id": profiles.player_id, "key": names}),

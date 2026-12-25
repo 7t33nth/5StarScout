@@ -187,3 +187,50 @@ def test_update_error_keeps_out_unchanged(tmp_path):
 def test_price_band(value, expected):
     """Границы диапазонов оценки."""
     assert price_band(value) == expected
+
+
+def test_second_list_excludes_stale_prices_and_main_list():
+    """Во вторых дивизионах нужна оценка этого сезона и игрока нет в основном списке."""
+    from starscout.service import second
+
+    rng = np.random.default_rng(1)
+    history = pd.DataFrame({"season": np.repeat([2022, 2023], 30), "player_id": np.arange(60), "age": 21,
+                            "minutes": 2000, "starts": 20, "price_now": 2e6, "price_prev": 1e6,
+                            "price_2y": 2e6 * rng.lognormal(size=60), "pos_DF": 1.0, "league_Serie A": 1.0})
+    history["date_2y"] = pd.to_datetime((history.season + 2).astype(str) + "-07-01")
+    history["date_now"] = pd.to_datetime(history.season.astype(str) + "-07-01")
+    rows = history.head(3).drop(columns=["price_2y", "date_2y", "league_Serie A"]).assign(
+        season=2026, player_id=[101.0, 102.0, 103.0], **{"league_Serie B": 1.0},
+        date_now=pd.to_datetime(["2025-06-30", "2025-12-01", "2026-05-01"]))
+    names = ["log_price", "price_growth", "no_prev_price", "touch_share", "club_price"]
+    names += [f"z_{c}" for c in second_metrics()]
+    for column in names:
+        history[column] = rng.normal(size=len(history))
+        rows[column] = 0.0
+    ranked = second.predict_second(history, rows, exclude={103})
+    assert ranked.player_id.tolist() == [102]
+    assert ranked["rank"].tolist() == [1]
+
+
+def second_metrics() -> list[str]:
+    from starscout.config import METRICS
+
+    return METRICS
+
+
+def test_second_record_goes_to_separate_file(tmp_path):
+    """Список вторых дивизионов пишется отдельно, с пометкой эксперимента, и не перезаписывается."""
+    import json
+
+    from starscout.service.record import record
+
+    ranked = pd.DataFrame({"player_id": [7], "score": [0.1], "rank": [1], "price_now": [1e6],
+                           "date_now": pd.to_datetime(["2025-12-01"]), "name": ["Игрок"], "club": ["Клуб"],
+                           "league": ["Serie B"], "pos": ["MF"], "age": [20]})
+    args = dict(public=tmp_path / "journal", database=tmp_path / "j.sqlite", commit="abc", data_sha256="x")
+    target = record(ranked, 2026, second=True, **args)
+    entry = json.loads(target.read_text(encoding="utf-8"))
+    assert target.name == "2025-26-second.json"
+    assert entry["experiment"] and entry["model_version"] == "v1-pitchapi-second"
+    with pytest.raises(FileExistsError):
+        record(ranked, 2026, second=True, **args)
