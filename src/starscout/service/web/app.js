@@ -5,7 +5,7 @@ const STEP = 10;
 const title = (s) => (s.experiment ? `${s.season}, вторые дивизионы` : `Сезон ${s.season}`);
 const MAIN = DATA.seasons.filter((s) => !s.experiment);
 const $ = (id) => document.getElementById(id);
-const state = { season: 0, limit: STEP, card: null, mapPos: "FW" };
+const state = { season: 0, limit: STEP, card: null, mapPos: "FW", mapRole: "" };
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -39,7 +39,7 @@ function hero() {
   $("spotlight").innerHTML = `<button type="button" data-id="${p.tm_id}">
     <span class="who">${avatar(p, "large")}<span><span class="big">${esc(p.name)}</span>
       <span>${p.rank}-е место в списке ${esc(MAIN[0].season)}. ${esc(p.club)}, ${p.age} ${years(p.age)}</span></span></span>
-    ${radarSvg(p.stats)}<span class="legend">Процентили среди игроков той же позиции: чем длиннее сектор, тем выше.</span>
+    ${radarSvg(p.stats)}<span class="legend">Процентили среди ${roleOf(p)?.peers || "игроков той же позиции"}: чем длиннее сектор, тем выше.</span>
     <span class="keys">${GROUPS.map((g) => `<span class="${g.cls}">${g.title}</span>`).join("")}</span>
     <span class="open">Открыть карточку</span></button>`;
 }
@@ -106,24 +106,50 @@ function reset() {
 
 /* ---------- Карта кандидатов ---------- */
 function scatter() {
-  const s = season(), active = new Set(filtered().map((p) => p.tm_id)), axes = MAP_AXES[state.mapPos];
-  const players = s.players.filter((p) => p.pos === state.mapPos);
+  const s = season(), active = new Set(filtered().map((p) => p.tm_id)), roles = ROLES[state.mapPos];
+  const role = roles[state.mapRole], axes = { ...MAP_AXES[state.mapPos], ...(role?.x && { x: role.x, y: role.y }) };
+  const players = s.players.filter((p) => p.pos === state.mapPos && (!state.mapRole || p.role === state.mapRole));
   const ages = s.players.map((p) => p.age), from = Math.min(...ages);
   const range = Array.from({ length: Math.max(...ages) - from + 1 }, (_, i) => from + i);
-  const best = players.filter((p) => p.rank <= s.top).length;
+  const best = players.filter((p) => p.rank <= s.top && p.rank > 1).length, first = players.find((p) => p.rank === 1);
+  const who = role ? role.peers : axes.of;
+  const unknown = s.players.filter((p) => p.pos === state.mapPos && !p.role).length;
   document.querySelectorAll("#map-pos button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pos === state.mapPos));
-  $("map-count").textContent = `${title(s)}, ${axes.of}: ${players.length}, из них жёлтых ${best}.`;
-  $("scatter-title").innerHTML = `<b>${axes.name}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
-  $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей позиции.`;
+  $("map-role").innerHTML = [["", { name: "Все" }], ...Object.entries(roles)].map(([key, r]) =>
+    `<button type="button" data-role="${key}" aria-pressed="${key === state.mapRole}">${r.name}</button>`).join("");
+  $("map-count").textContent = `${title(s)}, ${who}: ${players.length}, из них жёлтых ${best}${first ? " и красная точка" : ""}.`
+    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "");
+  const heading = role ? role.title || `${role.name} ${axes.name.toLowerCase()}` : axes.name;
+  $("scatter-title").innerHTML = `<b>${heading}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
+  $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей роли.`;
   $("scatter").innerHTML = scatterSvg(players, s.top, active, axes);
   $("ages").innerHTML = ageSvg(players, s.top, active, range);
+  unlink();
+}
+
+/* Один игрок подсвечен сразу на обоих графиках: кольцо вокруг точки и имя. */
+function unlink() {
+  document.querySelectorAll("#maps-row .hot").forEach((el) => el.remove());
   $("tip").hidden = true;
+}
+
+function link(dot) {
+  unlink();
+  showTip(dot);
+  for (const twin of document.querySelectorAll(`#maps-row circle[data-id="${dot.dataset.id}"]`)) {
+    const ring = twin.cloneNode();
+    ring.setAttribute("class", "hot");
+    ring.removeAttribute("data-id");
+    ring.removeAttribute("style");
+    ring.setAttribute("r", Number(twin.getAttribute("r")) + 6);
+    twin.parentNode.append(ring);
+  }
 }
 
 function showTip(dot) {
   const p = season().players.find((x) => x.tm_id === Number(dot.dataset.id));
   const box = dot.getBoundingClientRect(), tip = $("tip");
-  tip.innerHTML = `<b>${p.rank}. ${esc(p.name)}</b><br>${esc(p.club)}`;
+  tip.innerHTML = `<b>${p.rank}. ${esc(p.name)}</b><br>${esc(p.club)}${roleOf(p) ? `, ${roleOf(p).one}` : ""}`;
   tip.hidden = false;
   const left = Math.min(Math.max(8, box.left + box.width / 2 - tip.offsetWidth / 2), document.documentElement.clientWidth - tip.offsetWidth - 8);
   tip.style.left = `${left}px`;
@@ -159,13 +185,13 @@ function openCard(id, seasonIndex = state.season) {
       <button type="button" data-close>Закрыть</button></div>
     <div class="card-head turf">${avatar(p, "huge")}<div>
       <h2 id="card-name">${esc(p.name)}</h2>
-      <p>${POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}</p>
+      <p>${roleOf(p)?.one || POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}</p>
       <p>Цена на Transfermarkt на дату прогноза: <b>${esc(p.price_band)}</b>${p.price_date ? `, выставлена ${day(p.price_date)}` : ""}</p>
       <p>Место ${p.rank} из ${s.players.length}, ${esc(title(s).toLowerCase())}${p.rank <= s.top ? ", верхние 10%" : ""}</p>
       <p><a href="https://www.transfermarkt.com/-/profil/spieler/${p.tm_id}" rel="noopener" target="_blank">Профиль на Transfermarkt</a></p></div></div>
     <div class="card-body">${credit}
       <h3>Профиль игрока</h3>
-      <p class="note">${s.experiment ? "Эксперимент: точность не заявляется. Сравнение только с игроками вторых дивизионов. " : ""}Процентили среди игроков той же позиции: 90 значит «лучше, чем 90 из 100».</p>
+      <p class="note">${s.experiment ? "Эксперимент: точность не заявляется. Сравнение только с игроками вторых дивизионов. " : ""}Процентили среди ${roleOf(p)?.peers || "игроков той же позиции"}: 90 значит «лучше, чем 90 из 100».</p>
       ${radarSvg(p.stats)}<p class="keys">${groups}</p>${threat}
       ${mapsBlock(p, s)}
       <h3>Похожие по стилю</h3><ul class="similar">${similar}</ul></div>`;
@@ -249,17 +275,27 @@ $("seasons").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
   state.season = Number(button.dataset.i);
+  // на карте сразу показываем позицию первого места, чтобы красная точка была видна
+  state.mapPos = season().players[0].pos;
+  state.mapRole = "";
   seasonButtons();
   leagueOptions();
   reset();
 });
 // фильтр позиции над списком переключает и карту
-$("pos").addEventListener("input", () => { if ($("pos").value) state.mapPos = $("pos").value; });
+$("pos").addEventListener("input", () => { if ($("pos").value) { state.mapPos = $("pos").value; state.mapRole = ""; } });
 ["q", "league", "pos"].forEach((id) => $(id).addEventListener("input", reset));
 $("map-pos").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
   state.mapPos = button.dataset.pos;
+  state.mapRole = "";
+  scatter();
+});
+$("map-role").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  state.mapRole = button.dataset.role;
   scatter();
 });
 $("next").addEventListener("click", () => { const from = state.limit; state.limit += STEP; render(from); });
@@ -278,8 +314,8 @@ $("spotlight").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (button) openCard(Number(button.dataset.id), DATA.seasons.indexOf(MAIN[0]));
 });
-$("maps-row").addEventListener("pointerover", (e) => { if (e.target.dataset.id) showTip(e.target); });
-$("maps-row").addEventListener("pointerout", () => { $("tip").hidden = true; });
+$("maps-row").addEventListener("pointerover", (e) => { if (e.target.dataset.id) link(e.target); });
+$("maps-row").addEventListener("pointerout", (e) => { if (e.target.dataset.id) unlink(); });
 $("maps-row").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id)); } });
 addEventListener("scroll", () => { $("tip").hidden = true; }, { passive: true });
 $("card").addEventListener("click", (e) => {

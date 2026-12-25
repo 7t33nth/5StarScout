@@ -120,7 +120,16 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .scatter circle:hover{r:10;fill-opacity:1}
 .scatter.ages circle:hover{r:7}
 .scatter .soft{fill:var(--muted);font-size:12px}
-.map-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.map-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* обе карточки одной высоты, заголовки в две строки: оси стоят на одном уровне */
+.map-pair .chart{display:flex;flex-direction:column}
+.map-pair figcaption:first-child{min-height:3.2em;line-height:1.35}
+.scatter circle.first{fill:#e02f1f;fill-opacity:1;stroke:var(--ink);stroke-width:1.5}
+.scatter circle.first.faded{fill-opacity:.15}
+.scatter circle.hot,.chart.in .scatter circle.hot{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none;animation:none}
+.scatter text.name{font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none}
+.roles{margin-top:8px}
+.roles.seasons button{padding:4px 14px;font-size:.9rem}
 .map-pair figcaption b{color:var(--ink)}
 .chart.in .scatter circle{animation:pop .5s var(--ease) both;animation-delay:calc(var(--i) * 9ms)}
 @keyframes pop{from{r:0}}

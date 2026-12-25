@@ -71,30 +71,52 @@ const MAP_AXES = {
   MF: { name: "Полузащитники", of: "полузащитников", x: PROGRESS, y: CREATE },
   FW: { name: "Нападающие", of: "нападающих", x: SCORING, y: CREATE },
 };
+/* Роли внутри позиции. У опорных полузащитников свои оси: их работа это оборона и начало атаки. */
+const ROLES = {
+  DF: { c: { name: "Центральные", one: "центральный защитник", peers: "центральных защитников" },
+        w: { name: "Фланговые", one: "фланговый защитник", peers: "фланговых защитников" } },
+  MF: { d: { name: "Опорные", one: "опорный полузащитник", peers: "опорных полузащитников", x: DEFENCE, y: PROGRESS },
+        c: { name: "Центральные", one: "центральный полузащитник", peers: "центральных полузащитников" },
+        a: { name: "Атакующие и фланги", title: "Атакующие и фланговые полузащитники", one: "атакующий полузащитник", peers: "атакующих и фланговых полузащитников" } },
+  FW: { c: { name: "Центральные", one: "центральный нападающий", peers: "центральных нападающих" },
+        w: { name: "Фланговые", one: "фланговый нападающий", peers: "фланговых нападающих" } },
+};
+const roleOf = (p) => (p.role ? ROLES[p.pos][p.role] : null);
 
+/* Атрибуты точки: первое место в списке красное, верхние 10% жёлтые. */
 const dotAttrs = (p, top, active) =>
-  `class="${[p.rank <= top ? "best" : "", active.has(p.tm_id) ? "" : "faded"].join(" ")}" data-id="${p.tm_id}" style="--i:${p.rank % 60}"`;
+  `class="${[p.rank === 1 ? "first" : p.rank <= top ? "best" : "", active.has(p.tm_id) ? "" : "faded"].join(" ")}" data-id="${p.tm_id}" style="--i:${p.rank % 60}"`;
+const dotRadius = (p, top) => (p.rank === 1 ? 9 : p.rank <= top ? 7 : 5);
 
-/* Карта позиции: players уже только этой позиции. */
+/* Карта позиции: players уже только этой позиции и роли. Жёлтые и красная рисуются поверх остальных. */
 function scatterSvg(players, top, active, axes) {
   const W = 480, H = 440, pad = 36;
   const x = (v) => f1(pad + v / 100 * (W - 2 * pad));
   const y = (v) => f1(H - pad - v / 100 * (H - 2 * pad));
-  const dots = players.map((p) =>
-    `<circle ${dotAttrs(p, top, active)} cx="${x(mean(p.stats, axes.x.keys))}" cy="${y(mean(p.stats, axes.y.keys))}" r="${p.rank <= top ? 7 : 5}"/>`).join("");
-  return `<svg class="scatter" viewBox="0 0 ${W} ${H}" role="img" aria-label="${axes.name}: ${axes.x.title} и ${axes.y.title}">
+  const at = (p) => [x(mean(p.stats, axes.x.keys)), y(mean(p.stats, axes.y.keys))];
+  const dots = [...players].sort((a, b) => b.rank - a.rank).map((p) => {
+    const [cx, cy] = at(p);
+    return `<circle ${dotAttrs(p, top, active)} cx="${cx}" cy="${cy}" r="${dotRadius(p, top)}"/>`;
+  }).join("");
+  const first = players.find((p) => p.rank === 1 && active.has(p.tm_id));
+  let name = "";
+  if (first) {
+    const [cx, cy] = at(first), right = cx < W - 170;
+    name = `<text class="name" x="${right ? cx + 13 : cx - 13}" y="${cy + 5}" text-anchor="${right ? "start" : "end"}">${esc(first.name)}</text>`;
+  }
+  return `<svg class="scatter" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="${axes.name}: ${axes.x.title} и ${axes.y.title}">
     <path class="axis" d="M${pad} ${pad}V${H - pad}H${W - pad}"/><path class="mid" d="M${x(50)} ${pad}V${H - pad}M${pad} ${y(50)}H${W - pad}"/>
     <text x="${W - pad}" y="${H - 10}" text-anchor="end">${axes.x.title} →</text>
     <text transform="translate(20 ${pad}) rotate(-90)" text-anchor="end">${axes.y.title} →</text>
     <text class="soft" x="${x(50)}" y="${pad - 8}" text-anchor="middle">50</text><text class="soft" x="${W - pad + 6}" y="${y(50) + 5}">50</text>
-    ${dots}</svg>`;
+    ${dots}${name}</svg>`;
 }
 
 /* Возраст и цена. Точной цены на сайте нет, поэтому точки лежат клетками: возраст на диапазон. */
 const PRICE_BANDS = ["€0,5–1 млн", "€1–2 млн", "€2–5 млн", "€5–10 млн"];
 
 function ageSvg(players, top, active, ages) {
-  const W = 480, H = 440, left = 78, bottom = 56, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - 8) / PRICE_BANDS.length;
+  const W = 480, H = 440, left = 78, bottom = 36, up = 36, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - up) / PRICE_BANDS.length;
   const cells = new Map();
   for (const p of [...players].sort((a, b) => a.rank - b.rank)) {
     const key = `${p.age}|${p.price_band}`;
@@ -110,14 +132,14 @@ function ageSvg(players, top, active, ages) {
     if (col < 0 || row < 0) return "";
     const wide = Math.min(cols, list.length), x0 = left + col * cellW + (cellW - wide * step) / 2, y0 = H - bottom - (row + 0.5) * cellH + Math.ceil(list.length / cols) * step / 2;  // клетка по центру
     return list.map((p, i) =>
-      `<circle ${dotAttrs(p, top, active)} cx="${f1(x0 + (i % cols + 0.5) * step)}" cy="${f1(y0 - (Math.floor(i / cols) + 0.5) * step)}" r="${f1(step * 0.43)}"/>`).join("");
+      `<circle ${dotAttrs(p, top, active)} cx="${f1(x0 + (i % cols + 0.5) * step)}" cy="${f1(y0 - (Math.floor(i / cols) + 0.5) * step)}" r="${f1(step * (p.rank === 1 ? 0.55 : 0.43))}"/>`).join("");
   }).join("");
   const rows = PRICE_BANDS.map((band, i) => `<path class="mid" d="M${left} ${f1(H - bottom - (i + 1) * cellH)}H${W - 6}"/>
     <text x="${left - 8}" y="${f1(H - bottom - (i + 0.5) * cellH + 5)}" text-anchor="end">${band.replace(" млн", "")}</text>`).join("");
-  const labels = ages.map((age, i) => `<text x="${f1(left + (i + 0.5) * cellW)}" y="${H - bottom + 20}" text-anchor="middle">${age}</text>`).join("");
-  return `<svg class="scatter ages" viewBox="0 0 ${W} ${H}" role="img" aria-label="Возраст и цена кандидатов">
-    <path class="axis" d="M${left} 8V${H - bottom}H${W - 6}"/>${rows}${labels}
-    <text x="${W - 6}" y="${H - 10}" text-anchor="end">Возраст, лет →</text><text x="${left - 8}" y="${H - bottom + 20}" text-anchor="end">млн €</text>
+  const labels = ages.map((age, i) => `<text x="${f1(left + (i + 0.5) * cellW)}" y="${H - bottom + 18}" text-anchor="middle">${age}</text>`).join("");
+  return `<svg class="scatter ages" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="Возраст и цена кандидатов">
+    <path class="axis" d="M${left} ${up}V${H - bottom}H${W - 6}"/>${rows}${labels}
+    <text x="${W - 6}" y="${H + 3}" text-anchor="end">Возраст, лет →</text><text x="${left - 8}" y="${H - bottom + 18}" text-anchor="end">млн €</text>
     ${dots}</svg>`;
 }
 
