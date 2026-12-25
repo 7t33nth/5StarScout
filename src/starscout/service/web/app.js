@@ -50,7 +50,7 @@ function render() {
   const season = DATA.seasons[state.season], found = filtered();
   const narrowed = $("q").value || $("league").value || $("pos").value;
   const shown = state.all || narrowed ? found : found.slice(0, SHORT);
-  $("season-note").textContent = `Прогноз на ${day(season.cutoff)}, записан ${day(season.made_on)}. Жёлтым отмечены верхние 10% списка: ${season.top} игроков.`;
+  $("season-note").textContent = `Прогноз на ${day(season.cutoff)}, записан ${day(season.made_on)}. Жёлтым отмечены верхние 10% списка, их ${season.top}.`;
   $("experiment").hidden = !season.experiment;
   $("count").textContent = found.length ? `Показано ${shown.length} из ${found.length}` : "Никого не нашлось. Убери один из фильтров.";
   $("rows").innerHTML = shown.map((p) => `<tr data-id="${p.tm_id}" class="${p.rank <= season.top ? "top" : ""}">
