@@ -167,12 +167,17 @@ function timelineSvg(seasons, title) {
   const now = Date.now();
   const rows = seasons.map((s, i) => {
     const y = 34 + i * 52, a = x(Date.parse(s.cutoff)), b = x(Date.parse(s.check_date)), done = x(Math.min(Math.max(now, Date.parse(s.cutoff)), Date.parse(s.check_date)));
+    // пока проверка впереди, по пройденной части бежит штрих, а на сегодняшней дате стоит точка
+    const live = now > Date.parse(s.cutoff) && now < Date.parse(s.check_date);
+    const flow = live ? `<path class="flow" d="M${a} ${y}H${done}"/>` : "";
+    const dot = live ? `<circle class="pulse" cx="${done}" cy="${y}" r="7"/><circle class="now-dot" cx="${done}" cy="${y}" r="7"/>` : "";
+    // подписи рисуются первыми, чтобы их обводка не закрывала полосу и точки
     return `<text x="${a}" y="${y - 10}">${title(s)}</text>
-      <path class="span" d="M${a} ${y}H${b}"/><path class="done" d="M${a} ${y}H${done}"/>
-      <circle class="done-dot" cx="${a}" cy="${y}" r="6"/><circle class="check" cx="${b}" cy="${y}" r="6"/>
-      <text class="soft" x="${b}" y="${y - 10}" text-anchor="end">проверка: июль ${s.check_date.slice(0, 4)}</text>`;
+      <text class="soft" x="${b}" y="${y - 10}" text-anchor="end"><tspan class="long">проверка: </tspan>июль ${s.check_date.slice(0, 4)}</text>
+      <path class="span" d="M${a} ${y}H${b}"/><path class="done" d="M${a} ${y}H${done}"/>${flow}
+      <circle class="done-dot" cx="${a}" cy="${y}" r="6"/><circle class="check" cx="${b}" cy="${y}" r="6"/>${dot}`;
   }).join("");
   const height = 34 + seasons.length * 52;
   const today = now > from && now < to ? `<path class="today" d="M${x(now)} 4V${height - 34}"/><text x="${x(now)}" y="${height - 14}" text-anchor="middle">сегодня</text>` : "";
-  return `<svg class="timeline" viewBox="0 0 ${W} ${height}" role="img" aria-label="Даты прогнозов и проверок">${rows}${today}</svg>`;
+  return `<svg class="timeline" viewBox="0 0 ${W} ${height}" role="img" aria-label="Даты прогнозов и проверок">${today}${rows}</svg>`;
 }

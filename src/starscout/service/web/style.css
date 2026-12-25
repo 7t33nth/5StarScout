@@ -223,12 +223,21 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:
 #why-yellow[hidden]{display:none}
 
 .timeline .span{stroke:var(--line);stroke-width:8;stroke-linecap:round}
-.timeline .done{stroke:var(--g-defend);stroke-width:8;stroke-linecap:round;stroke-dasharray:720;stroke-dashoffset:720;transition:stroke-dashoffset 1.2s var(--ease)}
+.timeline .done{stroke:var(--g-defend);stroke-width:8;stroke-linecap:butt;stroke-dasharray:720;stroke-dashoffset:720;transition:stroke-dashoffset 1.2s var(--ease)}
 .chart.in .timeline .done{stroke-dashoffset:0}
 .timeline .done-dot{fill:var(--g-defend)}
 .timeline .check{fill:var(--yellow);stroke:var(--ink)}
 .timeline .today{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
 .timeline .soft{fill:var(--muted)}
+/* обводка цветом фона: пунктир «сегодня» не перечёркивает подписи */
+.timeline text{paint-order:stroke;stroke:var(--panel);stroke-width:8px;stroke-linejoin:round}
+.band .timeline text{stroke:var(--page)}
+.timeline .now-dot{fill:var(--red)}
+.timeline .pulse{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(2.2);opacity:0}}
+.timeline .flow{stroke:#fff;stroke-opacity:.55;stroke-width:4;stroke-dasharray:8 16;opacity:0;animation:flow 1s linear infinite}
+.chart.in .timeline .flow{opacity:1;transition:opacity .4s 1.2s}
+@keyframes flow{to{stroke-dashoffset:-24}}
 .entries{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
 .entries>*{flex:1 1 280px}
 .entry{border-top:6px solid var(--yellow);background:var(--panel);border-radius:0 0 12px 12px;padding:14px 18px}
@@ -429,6 +438,7 @@ html:has(dialog[open]){overflow:hidden}
   .scatter text{font-size:18px}
   .scatter .soft{font-size:16px}
   .timeline text{font-size:22px}
+  .timeline .long{display:none}
   .dock{gap:2px;padding:6px;font-size:.85rem;max-width:calc(100% - 16px)}
   .dock button{padding:8px 9px}
   .dock #to-top{display:none}
@@ -448,6 +458,7 @@ html:has(dialog[open]){overflow:hidden}
   .diverge li{font-size:.8rem}
 }
 @media (prefers-reduced-motion:reduce){
+  .timeline .flow,.timeline .pulse{display:none}
   .how details[open] .diverge i i,.how details[open] .funnel i{animation:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
