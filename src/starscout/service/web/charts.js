@@ -132,7 +132,7 @@ function scatterSvg(players, top, active, axes) {
 const PRICE_BANDS = ["€0,5–1 млн", "€1–2 млн", "€2–5 млн", "€5–10 млн"];
 
 function ageSvg(players, top, active, ages) {
-  const W = 480, H = 440, left = 78, bottom = 36, up = 36, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - up) / PRICE_BANDS.length;
+  const W = 480, H = 440, left = 96, bottom = 36, up = 36, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - up) / PRICE_BANDS.length;
   const cells = new Map();
   for (const p of [...players].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9))) {
     const key = `${p.age}|${p.price_band}`;
@@ -156,7 +156,7 @@ function ageSvg(players, top, active, ages) {
   const labels = ages.map((age, i) => `<text x="${f1(left + (i + 0.5) * cellW)}" y="${H - bottom + 18}" text-anchor="middle">${age}</text>`).join("");
   return `<svg class="scatter ages" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="Возраст и цена кандидатов">
     <path class="axis" d="M${left} ${up}V${H - bottom}H${W - 6}"/>${rows}${labels}
-    <text x="${W - 6}" y="${H + 3}" text-anchor="end">Возраст, лет →</text><text x="${left - 8}" y="${H - bottom + 18}" text-anchor="end">млн €</text>
+    <text x="${W - 6}" y="${H + 3}" text-anchor="end">Возраст, лет →</text><text transform="translate(20 ${up}) rotate(-90)" text-anchor="end">Цена, млн € →</text>
     ${dots}</svg>`;
 }
 

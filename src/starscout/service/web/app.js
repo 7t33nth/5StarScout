@@ -52,10 +52,42 @@ function shotSummary(shots) {
     <span><i class="dot"></i>${shots.length} ${plural(shots.length, "удар", "удара", "ударов")}</span>`;
 }
 
-/* Три крупных числа справа от заголовка. */
+/* Три крупных числа справа от заголовка. Цифры крутятся, как на барабане:
+   в первый раз от нуля, когда до них долистали, потом от старого числа к новому. */
+const odometers = {};
+const DIGITS = [..."0123456789"].map((n) => `<b>${n}</b>`).join("");
+
+/* Экранный диктор читает только готовое число, барабаны для него скрыты. */
+function reels(value, from) {
+  const text = String(value);
+  if (!/^\d+$/.test(text)) return esc(text);
+  const start = String(from).padStart(text.length, "0").slice(-text.length);
+  return `<span class="sr">${text}</span><span class="reels" aria-hidden="true">${[...text].map((digit, i) =>
+    `<span class="reel"><i data-to="${digit}" style="--d:${start[i]};--i:${i}">${DIGITS}</i></span>`).join("")}</span>`;
+}
+
+function roll(box) {
+  box.offsetHeight;  // браузер должен сначала нарисовать старые цифры, иначе крутить нечего
+  box.querySelectorAll(".reel i").forEach((i) => i.style.setProperty("--d", i.dataset.to));
+}
+
+const counters = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  odometers[target.id].seen = true;
+  roll(target);
+  counters.unobserve(target);
+}), { threshold: 0.8 });
+
+/* items: [число, подпись, с чего крутить в первый раз]. */
 function summary(id, caption, items) {
-  $(id).innerHTML = `<p>${esc(caption)}</p><dl>${items.map(([value, label]) =>
-    `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+  const known = id in odometers, box = $(id);
+  const meter = odometers[id] ??= { seen: calm.matches, values: [] };
+  const from = ([value, , start = 0], i) => (calm.matches ? value : meter.seen ? meter.values[i] ?? 0 : start);
+  box.innerHTML = `<p>${esc(caption)}</p><dl>${items.map((item, i) =>
+    `<div><dt>${item[1]}</dt><dd>${reels(item[0], from(item, i))}</dd></div>`).join("")}</dl>`;
+  meter.values = items.map(([value]) => value);
+  if (meter.seen) roll(box);
+  else if (!known) counters.observe(box);
 }
 
 /* Сводка карты говорит о тех игроках, что сейчас на графиках. */
@@ -101,7 +133,7 @@ function render(from = 0) {
   $("season-note").textContent = `Прогноз на ${day(s.cutoff)}, записан ${day(s.made_on)}. Жёлтым отмечены верхние 10% списка, их ${s.top}.`;
   $("experiment").hidden = !s.experiment;
   summary("list-summary", title(s), [[s.players.length, plural(s.players.length, "кандидат", "кандидата", "кандидатов")],
-    [s.top, "в верхних 10%"], [s.check_date.slice(0, 4), "год проверки"]]);
+    [s.top, "в верхних 10%"], [s.check_date.slice(0, 4), "год проверки", 2000]]);
   $("count").textContent = found.length ? `Показано ${shown.length} из ${found.length}` : "Никого не нашлось. Убери один из фильтров.";
   $("rows").innerHTML = shown.map((p, i) => rowHtml(p, s.top, i >= from ? Math.min(i - from, 12) : -1)).join("");
   const rest = found.length - shown.length;
