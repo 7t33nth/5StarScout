@@ -251,7 +251,10 @@ code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .how details{grid-column:2;grid-row:2;align-self:start;margin-top:10px}
 .how details[open]{grid-column:2/-1;grid-row:3}
 .how summary{font-weight:500;padding:4px 0;width:fit-content}
-.how-more{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 20px;margin-top:8px}
+.how-more{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:8px}
+/* отступ сверху и снизу одинаковый, чем бы плашка ни начиналась и ни заканчивалась */
+.how-more>:first-child,.how-more>div:first-child>:first-child{margin-top:0}
+.how-more>:last-child,.how-more>div:last-child>:last-child{margin-bottom:0}
 .pic-title{color:var(--muted)}
 .bignum{font:800 4.4rem/1 var(--display)}
 .sources{display:grid;gap:8px;margin:0}
@@ -424,7 +427,7 @@ html:has(dialog[open]){overflow:hidden}
   .how>li::before{grid-row:auto;width:44px;height:44px;font-size:1.6rem}
   .how>li::after{display:none}
   .how-pic,.how details,.how details[open]{grid-column:1}
-  .how-more{padding:4px 14px}
+  .how-more{padding:14px}
   .timeline-seasons{grid-template-columns:repeat(5,1fr)}
   .diverge li{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
   .diverge>li>i{grid-column:1/-1;grid-row:2}
