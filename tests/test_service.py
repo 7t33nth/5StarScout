@@ -1,3 +1,5 @@
+import gzip
+import json
 import sqlite3
 
 import numpy as np
@@ -5,6 +7,9 @@ import pandas as pd
 import pytest
 
 from starscout.service import journal
+from starscout.service.exam_map import outcome
+from starscout.service.maps import season_maps
+from starscout.service.roles import role
 from starscout.service.site import price_band
 from starscout.service.update import REQUIRED, BadDataError, publish, update, validate
 
@@ -234,3 +239,39 @@ def test_second_record_goes_to_separate_file(tmp_path):
     assert entry["experiment"] and entry["model_version"] == "v1-pitchapi-second"
     with pytest.raises(FileExistsError):
         record(ranked, 2026, second=True, **args)
+
+
+def test_season_maps_sums_matches(tmp_path):
+    """Матчи складываются по игроку, чужие игроки и автоголы не попадают."""
+    shot = {"player": {"id": "p_a"}, "x": 90.04, "y": 30.0, "expected_goals": 0.17, "event_type": "Goal"}
+    record = {"heatmaps": {"players": [{"player": {"id": "p_a"}, "cells": [[1, 2, 3]]},
+                                       {"player": {"id": "p_other"}, "cells": [[0, 0, 9]]}]},
+              "shots": {"periods": [{"period": "FirstHalf", "shots": [shot, shot | {"is_own_goal": True}]}]}}
+    for name in ("m_1", "m_2"):
+        (tmp_path / f"{name}.json.gz").write_bytes(gzip.compress(json.dumps(record).encode()))
+    result = season_maps({"p_a": 7, "p_other": 8}, {7}, tmp_path)
+    assert list(result) == [7]
+    assert result[7]["m"] == 2
+    assert result[7]["h"][1 * 12 + 2] == 6
+    assert result[7]["s"] == [[90.0, 30.0, 17, 1]] * 2
+
+
+@pytest.mark.parametrize(("pos", "detailed", "expected"), [
+    ("DF", "Defender - Left-Back", "w"),
+    ("DF", "Defender - Centre-Back", "c"),
+    ("FW", "Attack - Right Winger", "w"),
+    ("FW", "Attack - Centre-Forward", "c"),
+    ("MF", "Midfield - Defensive Midfield", "d"),
+    ("MF", "Attack - Left Winger", "a"),
+    ("MF", "Midfield", None),
+    ("DF", None, None),
+])
+def test_role(pos, detailed, expected):
+    assert role(pos, detailed) == expected
+
+
+@pytest.mark.parametrize(("growth", "expected"), [
+    (0.5, "down"), (1.0, "up"), (1.9, "up"), (2.0, "double"), (float("nan"), "none"),
+])
+def test_exam_outcome(growth, expected):
+    assert outcome(growth) == expected

@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from lightgbm import LGBMRegressor
 
-from ..config import MAX_AGE, SEASONS
+from ..config import MAX_AGE, METRICS, SEASONS
 from ..features.build import feature_sets
 from ..models import ridge
 from .backtest import walk_forward
@@ -53,6 +53,23 @@ def contributions(df: pd.DataFrame) -> pd.DataFrame:
         "weight", key=abs, ascending=False)
 
 
+def clip_check(df: pd.DataFrame, limits: tuple[float, ...] = (2, 3, 5, np.inf)) -> pd.DataFrame:
+    """Точность полной модели при разных границах z-оценки, только на сезонах разработки."""
+    df = df[df.season.isin(SEASONS)]
+    regular = df[df.minutes >= 600].groupby(["season", "pos"])[METRICS]
+    mean, std = regular.mean(), regular.std()
+    index = pd.MultiIndex.from_frame(df[["season", "pos"]])
+    raw = {c: (df[c].values - mean[c].reindex(index).values) / std[c].reindex(index).values for c in METRICS}
+    columns = list(feature_sets(df).values())[-1]
+    rows = []
+    for limit in limits:
+        clipped = df.assign(**{f"z_{c}": np.clip(values, -limit, limit) for c, values in raw.items()})
+        pred, _ = walk_forward(clipped, {"model": columns})
+        name = "без обрезки" if np.isinf(limit) else f"±{limit:g}"
+        rows.append({"граница": name, "корреляция": float(mean_ic(pred, "model"))})
+    return pd.DataFrame(rows)
+
+
 def misses(pred: pd.DataFrame, col: str = "ridge") -> tuple[pd.DataFrame, pd.DataFrame]:
     """Верх списка модели: сравнение удач (рост вдвое) и промахов (подешевели), плюс сезонные корреляции."""
     best = pd.concat([top(g, col) for _, g in pred.groupby("season")])
@@ -81,6 +98,7 @@ def analysis_report(df: pd.DataFrame) -> str:
         md += ["", f"## {title}", ""] + table(slice_table(pred, names, column))
     md += ["", "## Вклад признаков (ridge, 10 самых сильных)", ""] + table(contributions(df).head(10))
     profile, _ = misses(pred)
+    md += ["", "## Граница z-оценки (в модели v1 стоит ±3)", ""] + table(clip_check(df))
     md += ["", "## Верхние 10% прогноза: удачи и промахи (медианы)", ""]
     md += table(profile.reset_index(names="исход"), digits=1)
     return "\n".join(md) + "\n"
