@@ -37,7 +37,7 @@
   <section id="list" class="wrap" aria-labelledby="list-title">
     <h2 id="list-title">Кандидаты на рост цены</h2>
     <p>Полевые игроки до 25 лет, от 900 минут за сезон, с ценой на Transfermarkt от €0,5 до 10 млн.
-      Нажми на игрока: внутри профиль, удары и зоны на поле.</p>
+      Нажми на игрока: внутри профиль, а с сезона 2025/26 ещё удары и зоны на поле.</p>
     <div class="seasons" id="seasons" role="group" aria-label="Сезон"></div>
     <p class="note" id="season-note"></p>
     <div class="experiment" id="experiment" hidden>
@@ -66,15 +66,20 @@
 
   <section id="map" class="wrap" aria-labelledby="map-title">
     <h2 id="map-title">Карта кандидатов</h2>
-    <p>Каждая точка это игрок из выбранного списка. У каждой позиции свои оси, потому что защитника и нападающего
-      ценят за разное. Жёлтые точки это верхние 10% всего списка, поэтому на каждой позиции их разное число.
-      Красная точка это первое место списка. Наведи на точку, и тот же игрок подсветится на обоих графиках.</p>
-    <div class="seasons" id="map-seasons" role="group" aria-label="Сезон на карте"></div>
+    <p>Каждая точка это игрок из выбранного сезона. У каждой позиции свои оси, потому что защитника и нападающего
+      ценят за разное. Наведи на точку, и тот же игрок подсветится на обоих графиках.</p>
+    <p id="intro-forecast">Жёлтые точки это верхние 10% всего списка, поэтому на каждой позиции их разное число.
+      Красная точка это первое место списка.</p>
+    <div class="season-groups" id="map-seasons"></div>
     <div class="seasons" id="map-pos" role="group" aria-label="Позиция на карте">
       <button type="button" data-pos="DF">Защитники</button><button type="button" data-pos="MF">Полузащитники</button>
       <button type="button" data-pos="FW">Нападающие</button>
     </div>
     <div class="seasons roles" id="map-role" role="group" aria-label="Роль на поле"></div>
+    <div class="experiment" id="past-note" hidden>
+      <p><strong>Это уже сбывшиеся результаты экзамена, а не прогноз.</strong> <span id="past-summary"></span></p>
+      <ul class="outcome-keys" id="past-legend"></ul>
+    </div>
     <p class="note" id="map-count" aria-live="polite"></p>
     <div class="map-pair" id="maps-row">
       <figure class="chart">
@@ -148,6 +153,7 @@
           фланговый) на сайте нужны для сравнения, в прогноз они не входят. Это идея для следующей версии модели.
           Роль взята из нынешнего профиля Transfermarkt, а не из того сезона.</li>
         <li id="no-role"></li>
+        <li>Карты ударов и зон есть только с сезона 2025/26: бесплатных данных за прошлые сезоны нет.</li>
         <li>Модель не называет будущую цену.</li>
       </ul>
     </div>

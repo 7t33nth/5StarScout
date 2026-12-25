@@ -13,6 +13,8 @@ from pathlib import Path
 import requests
 
 from ..config import ROOT
+from ..evaluation.exam import load_exam_data
+from ..service.exam_map import exam_rows
 
 OUT = Path(__file__).parent.parent / "service" / "photos.json"
 AGENT = {"User-Agent": "football-research-site/1.0 (student project)"}
@@ -91,7 +93,8 @@ def license_info(names: list[str]) -> dict[str, dict]:
 
 
 def journal_ids() -> list[int]:
-    ids = set()
+    """Все, у кого есть карточка на сайте: списки из журнала и кандидаты экзамена."""
+    ids = {p["tm_id"] for season in exam_rows(load_exam_data()) for p in season["players"]}
     for path in (ROOT / "journal").glob("*.json"):
         ids.update(p["tm_id"] for p in json.loads(path.read_text(encoding="utf-8"))["players"])
     return sorted(ids)
@@ -104,7 +107,7 @@ def run() -> None:
     photos = {str(tm_id): licensed[name] for tm_id, name in sorted(files.items())
               if name in licensed and tm_id not in EXCLUDE}
     OUT.write_text(json.dumps(photos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"Игроков в списках: {len(ids)}, фото найдено: {len(photos)}")
+    print(f"Игроков на сайте: {len(ids)}, фото найдено: {len(photos)}")
 
 
 if __name__ == "__main__":

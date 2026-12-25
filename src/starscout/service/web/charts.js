@@ -88,17 +88,33 @@ const dotAttrs = (p, top, active) =>
   `class="${[p.rank === 1 ? "first" : p.rank <= top ? "best" : "", active.has(p.tm_id) ? "" : "faded"].join(" ")}" data-id="${p.tm_id}" style="--i:${p.rank % 60}"`;
 const dotRadius = (p, top) => (p.rank === 1 ? 9 : p.rank <= top ? 7 : 5);
 
+/* Итог экзамена виден и по цвету, и по форме: треугольник вверх, круг, треугольник вниз, пустой круг. */
+const OUTCOMES = { double: "подорожал вдвое или больше", up: "подорожал меньше чем вдвое или не изменился в цене", down: "подешевел", none: "нет данных: через два года у игрока нет цены" };
+
+function outcomeMark(kind, cx, cy, r, attrs) {
+  const x = Number(cx), y = Number(cy);
+  if (kind === "up" || kind === "none") return `<circle ${attrs} cx="${cx}" cy="${cy}" r="${f1(r * 0.9)}"/>`;
+  const tip = kind === "double" ? -1 : 1, h = r * 1.25;
+  return `<path ${attrs} d="M${x} ${f1(y + tip * h)}L${f1(x + h)} ${f1(y - tip * h * 0.75)}H${f1(x - h)}Z"/>`;
+}
+
+/* Одна точка на любом из графиков. У экзамена есть итог, у прогноза его ещё нет. */
+function dot(p, top, active, cx, cy, size) {
+  if (!p.outcome) return `<circle ${dotAttrs(p, top, active)} cx="${cx}" cy="${cy}" r="${size(p)}"/>`;
+  const cls = `mark out-${p.outcome}${p.picked ? " picked" : ""}${active.has(p.tm_id) ? "" : " faded"}`;
+  return outcomeMark(p.outcome, cx, cy, size(p), `class="${cls}" data-id="${p.tm_id}"`);
+}
+const order = (p) => (p.picked ? -1 : p.rank ?? 1e9);
+
 /* Карта позиции: players уже только этой позиции и роли. Жёлтые и красная рисуются поверх остальных. */
 function scatterSvg(players, top, active, axes) {
   const W = 480, H = 440, pad = 36;
   const x = (v) => f1(pad + v / 100 * (W - 2 * pad));
   const y = (v) => f1(H - pad - v / 100 * (H - 2 * pad));
   const at = (p) => [x(mean(p.stats, axes.x.keys)), y(mean(p.stats, axes.y.keys))];
-  const dots = [...players].sort((a, b) => b.rank - a.rank).map((p) => {
-    const [cx, cy] = at(p);
-    return `<circle ${dotAttrs(p, top, active)} cx="${cx}" cy="${cy}" r="${dotRadius(p, top)}"/>`;
-  }).join("");
-  const first = players.find((p) => p.rank === 1 && active.has(p.tm_id));
+  const size = (p) => (p.outcome ? (p.picked ? 8 : 5.5) : dotRadius(p, top));
+  const dots = [...players].sort((a, b) => order(b) - order(a)).map((p) => dot(p, top, active, ...at(p), size)).join("");
+  const first = players.find((p) => !p.outcome && p.rank === 1 && active.has(p.tm_id));
   let name = "";
   if (first) {
     const [cx, cy] = at(first), right = cx < W - 170;
@@ -118,7 +134,7 @@ const PRICE_BANDS = ["€0,5–1 млн", "€1–2 млн", "€2–5 млн", 
 function ageSvg(players, top, active, ages) {
   const W = 480, H = 440, left = 78, bottom = 36, up = 36, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - up) / PRICE_BANDS.length;
   const cells = new Map();
-  for (const p of [...players].sort((a, b) => a.rank - b.rank)) {
+  for (const p of [...players].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9))) {
     const key = `${p.age}|${p.price_band}`;
     cells.set(key, [...(cells.get(key) || []), p]);
   }
@@ -131,8 +147,9 @@ function ageSvg(players, top, active, ages) {
     const [age, band] = key.split("|"), col = ages.indexOf(Number(age)), row = PRICE_BANDS.indexOf(band);
     if (col < 0 || row < 0) return "";
     const wide = Math.min(cols, list.length), x0 = left + col * cellW + (cellW - wide * step) / 2, y0 = H - bottom - (row + 0.5) * cellH + Math.ceil(list.length / cols) * step / 2;  // клетка по центру
+    const size = (p) => f1(step * (!p.outcome && p.rank === 1 ? 0.55 : 0.43));
     return list.map((p, i) =>
-      `<circle ${dotAttrs(p, top, active)} cx="${f1(x0 + (i % cols + 0.5) * step)}" cy="${f1(y0 - (Math.floor(i / cols) + 0.5) * step)}" r="${f1(step * (p.rank === 1 ? 0.55 : 0.43))}"/>`).join("");
+      dot(p, top, active, f1(x0 + (i % cols + 0.5) * step), f1(y0 - (Math.floor(i / cols) + 0.5) * step), size)).join("");
   }).join("");
   const rows = PRICE_BANDS.map((band, i) => `<path class="mid" d="M${left} ${f1(H - bottom - (i + 1) * cellH)}H${W - 6}"/>
     <text x="${left - 8}" y="${f1(H - bottom - (i + 0.5) * cellH + 5)}" text-anchor="end">${band.replace(" млн", "")}</text>`).join("");

@@ -71,6 +71,24 @@ def season_data(entry: dict, df: pd.DataFrame, season: int, threat: pd.Series | 
     return {key: entry[key] for key in keys} | extra
 
 
+def past_data(rows: list[dict], df: pd.DataFrame) -> list[dict]:
+    """Экзаменационные сезоны для карты: такие же карточки, вместо точной цены диапазон."""
+    seasons = []
+    for entry in rows:
+        season = int(entry["cutoff"][:4])
+        roles = {}
+        if "role" in df:
+            roles = df[(df.season == season) & df.role.notna()].set_index("player_id").role.to_dict()
+        players = []
+        for p in entry["players"]:
+            item = {key: value for key, value in p.items() if key != "price"}
+            item |= card(df, p["tm_id"], season)
+            item |= {"price_band": price_band(p["price"]), "role": roles.get(p["tm_id"])}
+            players.append(item)
+        seasons.append(entry | {"past": True, "experiment": False, "players": players})
+    return seasons
+
+
 def exam_data(report: dict) -> list[dict]:
     """Из отчёта экзамена берём только сводные числа, без игроков."""
     base, full = "главный бейзлайн (+рост цены)", "полная модель v1"
@@ -84,7 +102,8 @@ def exam_data(report: dict) -> list[dict]:
 def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: dict[str, str],
                threat: pd.Series | None = None, journal_commit: str = "main", not_found: dict | None = None,
                out: Path = SITE, second: pd.DataFrame | None = None, second_not_found: int | None = None,
-               second_threat: pd.Series | None = None, maps: dict | None = None, maps_year: int = 2026) -> Path:
+               second_threat: pd.Series | None = None, maps: dict | None = None, maps_year: int = 2026,
+               exam_rows: list[dict] | None = None) -> Path:
     """entries — записи журнала; threat — xT за сезон 2025/26 по player_id.
 
     second — таблица вторых дивизионов: карточки экспериментального списка сравнивают внутри неё.
@@ -103,9 +122,10 @@ def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: d
         data["sha256"] = checksums[name]
         data["not_found"] = second_not_found if experiment else (not_found or {}).get(season)
         seasons.append(data)
-    listed = {str(p["tm_id"]) for s in seasons for p in s["players"]}
+    past = past_data(exam_rows or [], df)
+    listed = {str(p["tm_id"]) for s in seasons + past for p in s["players"]}
     photos = json.loads(PHOTOS.read_text(encoding="utf-8")) if PHOTOS.exists() else {}
-    payload = {"seasons": seasons, "exam": exam_data(report), "built": str(date.today()), "repo": REPO,
+    payload = {"seasons": seasons, "past": past, "exam": exam_data(report), "built": str(date.today()), "repo": REPO,
                "photos": {k: v for k, v in photos.items() if k in listed},
                "maps": maps or {}, "maps_year": maps_year}
     out.mkdir(parents=True, exist_ok=True)

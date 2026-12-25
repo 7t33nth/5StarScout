@@ -6,6 +6,8 @@ from pathlib import Path
 from ..analytics.bridge import read_pitchapi
 from ..config import ROOT
 from ..dataset import build_full
+from ..evaluation.exam import load_exam_data
+from .exam_map import exam_rows
 from .forecast import LIVE_SEASON, live_rows, s6_missing, with_live_season
 from .maps import season_maps
 from .record import PUBLIC
@@ -40,5 +42,6 @@ def publish_site(out: Path = SITE) -> Path:
     maps = season_maps(second_pairs | pairs, listed)
     positions = load_positions()  # роли нужны только для картинок: прогнозы уже записаны в журнале
     df, second = add_roles(df, positions), add_roles(second, positions)
+    past = exam_rows(load_exam_data())
     return build_site(df, entries, report, dict(zip(sums[1::2], sums[::2], strict=True)), threat,
-                      commit, not_found, out, second, second_lost(second), second_threat, maps, LIVE_SEASON)
+                      commit, not_found, out, second, second_lost(second), second_threat, maps, LIVE_SEASON, past)

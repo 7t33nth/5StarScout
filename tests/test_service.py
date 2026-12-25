@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from starscout.service import journal
+from starscout.service.exam_map import outcome
 from starscout.service.maps import season_maps
 from starscout.service.roles import role
 from starscout.service.site import price_band
@@ -267,3 +268,10 @@ def test_season_maps_sums_matches(tmp_path):
 ])
 def test_role(pos, detailed, expected):
     assert role(pos, detailed) == expected
+
+
+@pytest.mark.parametrize(("growth", "expected"), [
+    (0.5, "down"), (1.0, "up"), (1.9, "up"), (2.0, "double"), (float("nan"), "none"),
+])
+def test_exam_outcome(growth, expected):
+    assert outcome(growth) == expected

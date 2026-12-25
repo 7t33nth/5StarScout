@@ -2,10 +2,10 @@
 const DATA = window.DATA;
 const POS = { DF: "защитник", MF: "полузащитник", FW: "нападающий" };
 const STEP = 10;
-const title = (s) => (s.experiment ? `${s.season}, вторые дивизионы` : `Сезон ${s.season}`);
+const title = (s) => (s.past ? `Экзамен ${s.season}` : s.experiment ? `${s.season}, вторые дивизионы` : `Сезон ${s.season}`);
 const MAIN = DATA.seasons.filter((s) => !s.experiment);
 const $ = (id) => document.getElementById(id);
-const state = { season: 0, limit: STEP, card: null, mapPos: "FW", mapRole: "" };
+const state = { season: 0, limit: STEP, card: null, mapPos: "FW", mapRole: "", past: null };
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -18,6 +18,8 @@ const month = (iso) => `${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 const daysLeft = (iso) => Math.ceil((Date.parse(iso) - Date.now()) / 864e5);
 const scrollTo = (el, block = "start") => el.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block });
 const season = () => DATA.seasons[state.season];
+/* Что показывает карта: прогнозный список или сезон экзамена с известным итогом. */
+const onMap = () => (state.past === null ? season() : DATA.past[state.past]);
 
 /* Фото из Wikimedia Commons или заглушка с инициалами, если свободного снимка нет. */
 function avatar(p, cls = "") {
@@ -52,18 +54,24 @@ function shotSummary(shots) {
 }
 
 /* ---------- Список ---------- */
-/* Кнопки сезона стоят над списком и над картой, состояние у них общее. */
+/* Кнопки сезона стоят над списком и над картой, состояние у них общее.
+   Экзамен есть только у карты: это не список прогнозов. */
 function seasonButtons() {
-  const html = DATA.seasons.map((s, i) =>
-    `<button type="button" data-i="${i}" aria-pressed="${i === state.season}">${esc(title(s))}${s.experiment ? " (эксперимент)" : ""}</button>`).join("");
-  $("seasons").innerHTML = $("map-seasons").innerHTML = html;
+  const button = (attr, text, pressed) => `<button type="button" ${attr} aria-pressed="${pressed}">${esc(text)}</button>`;
+  const forecasts = (current) => DATA.seasons.map((s, i) =>
+    button(`data-i="${i}"`, title(s) + (s.experiment ? " (эксперимент)" : ""), current && i === state.season)).join("");
+  $("seasons").innerHTML = forecasts(true);
+  // на карте две подписанные группы, чтобы экзамен не приняли за прогноз
+  const group = (name, buttons) => `<div class="group" role="group" aria-label="${name}"><b>${name}</b><div class="seasons">${buttons}</div></div>`;
+  $("map-seasons").innerHTML = group("Прогнозы: ответ ещё неизвестен", forecasts(state.past === null))
+    + group("Экзамен: ответ уже известен", DATA.past.map((s, i) => button(`data-past="${i}"`, title(s), i === state.past)).join(""));
 }
 
-function filtered() {
+const matches = () => {
   const q = plain($("q").value.trim()), league = $("league").value, pos = $("pos").value;
-  return season().players.filter((p) =>
-    (!league || p.league === league) && (!pos || p.pos === pos) && (!q || plain(p.name + " " + p.club).includes(q)));
-}
+  return (p) => (!league || p.league === league) && (!pos || p.pos === pos) && (!q || plain(p.name + " " + p.club).includes(q));
+};
+const filtered = () => season().players.filter(matches());
 
 function rowHtml(p, top, fresh) {
   return `<li class="${p.rank <= top ? "top" : ""}${fresh >= 0 ? " fresh" : ""}" style="--i:${Math.max(0, fresh)}">
@@ -107,8 +115,30 @@ function reset() {
 }
 
 /* ---------- Карта кандидатов ---------- */
+/* Что стало с игроками, которых модель выбрала в верхние 10%. */
+function tally(picked, start = "Модель выбрала из них") {
+  const n = (kind) => picked.filter((p) => p.outcome === kind).length;
+  if (!picked.length) return "Модель здесь никого не выбрала.";
+  return `${start} ${picked.length}: подорожали вдвое ${n("double")}, подорожали меньше чем вдвое или не изменились в цене ${n("up")}, подешевели ${n("down")}.`;
+}
+
+/* Для экзамена вместо жёлтых и красной точки своя легенда и крупное предупреждение. */
+function pastNotes(s) {
+  $("intro-forecast").hidden = $("why-yellow").hidden = Boolean(s.past);
+  $("map").classList.toggle("is-past", Boolean(s.past));
+  $("map-title").textContent = s.past ? `${title(s)}: ответ уже известен` : "Карта кандидатов";
+  $("past-note").hidden = !s.past;
+  if (!s.past) return;
+  const lost = s.players.filter((p) => p.outcome === "none").length;
+  $("past-summary").textContent = `Прогноз на ${day(s.cutoff)}, итог известен на ${day(s.check_date)}. ${tally(s.players.filter((p) => p.picked), "Во всём сезоне модель выбрала")}`
+    + (lost ? ` У ${lost} кандидатов нет цены через два года: они показаны пустым кружком и в экзаменационный список не входили.` : "");
+  const icon = (kind, cls = "") => `<svg class="scatter key" viewBox="0 0 20 20" aria-hidden="true">${outcomeMark(kind, 10, 10, 6.5, `class="mark out-${kind}${cls}"`)}</svg>`;
+  $("past-legend").innerHTML = Object.entries(OUTCOMES).filter(([kind]) => kind !== "none" || lost)
+    .map(([kind, text]) => `<li>${icon(kind)}${text}</li>`).join("")
+    + `<li>${icon("up", " picked")}жирная обводка: модель выбрала игрока в верхние 10%</li>`;
+}
 function scatter() {
-  const s = season(), active = new Set(filtered().map((p) => p.tm_id)), roles = ROLES[state.mapPos];
+  const s = onMap(), active = new Set(s.players.filter(matches()).map((p) => p.tm_id)), roles = ROLES[state.mapPos];
   const role = roles[state.mapRole], axes = { ...MAP_AXES[state.mapPos], ...(role?.x && { x: role.x, y: role.y }) };
   const players = s.players.filter((p) => p.pos === state.mapPos && (!state.mapRole || p.role === state.mapRole));
   const ages = s.players.map((p) => p.age), from = Math.min(...ages);
@@ -119,8 +149,10 @@ function scatter() {
   document.querySelectorAll("#map-pos button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pos === state.mapPos));
   $("map-role").innerHTML = [["", { name: "Все" }], ...Object.entries(roles)].map(([key, r]) =>
     `<button type="button" data-role="${key}" aria-pressed="${key === state.mapRole}">${r.name}</button>`).join("");
-  $("map-count").textContent = `${title(s)}, ${who}: ${players.length}, из них жёлтых ${best}${first ? " и красная точка" : ""}.`
+  $("map-count").textContent = (s.past ? `${title(s)}, ${who}: ${players.length}. ${tally(players.filter((p) => p.picked))}`
+    : `${title(s)}, ${who}: ${players.length}, из них жёлтых ${best}${first ? " и красная точка" : ""}.`)
     + (!role && unknown ? ` Без точной роли: ${unknown}.` : "") + (s.experiment ? " Это эксперимент, точность не заявляется." : "");
+  pastNotes(s);
   const heading = role ? role.title || `${role.name} ${axes.name.toLowerCase()}` : axes.name;
   $("scatter-title").innerHTML = `<b>${heading}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
   $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей роли.`;
@@ -138,20 +170,21 @@ function unlink() {
 function link(dot) {
   unlink();
   showTip(dot);
-  for (const twin of document.querySelectorAll(`#maps-row circle[data-id="${dot.dataset.id}"]`)) {
-    const ring = twin.cloneNode();
+  for (const twin of document.querySelectorAll(`#maps-row [data-id="${dot.dataset.id}"]`)) {
+    const box = twin.getBBox(), ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     ring.setAttribute("class", "hot");
-    ring.removeAttribute("data-id");
-    ring.removeAttribute("style");
-    ring.setAttribute("r", Number(twin.getAttribute("r")) + 6);
+    ring.setAttribute("cx", box.x + box.width / 2);
+    ring.setAttribute("cy", box.y + box.height / 2);
+    ring.setAttribute("r", Math.max(box.width, box.height) / 2 + 6);
     twin.parentNode.append(ring);
   }
 }
 
 function showTip(dot) {
-  const p = season().players.find((x) => x.tm_id === Number(dot.dataset.id));
+  const p = onMap().players.find((x) => x.tm_id === Number(dot.dataset.id));
   const box = dot.getBoundingClientRect(), tip = $("tip");
-  tip.innerHTML = `<b>${p.rank}. ${esc(p.name)}</b><br>${esc(p.club)}${roleOf(p) ? `, ${roleOf(p).one}` : ""}`;
+  tip.innerHTML = `<b>${p.rank ? `${p.rank}. ` : ""}${esc(p.name)}</b><br>${esc(p.club)}${roleOf(p) ? `, ${roleOf(p).one}` : ""}`
+    + (p.outcome ? `<br>Итог: ${OUTCOMES[p.outcome]}` : "");
   tip.hidden = false;
   const left = Math.min(Math.max(8, box.left + box.width / 2 - tip.offsetWidth / 2), document.documentElement.clientWidth - tip.offsetWidth - 8);
   tip.style.left = `${left}px`;
@@ -161,8 +194,8 @@ function showTip(dot) {
 /* ---------- Карточка игрока ---------- */
 function mapsBlock(p, s) {
   const maps = DATA.maps[p.tm_id];
-  if (!s.cutoff.startsWith(String(DATA.maps_year))) {
-    return `<p class="note">Удары и зоны на поле есть только за сезон ${DATA.maps_year - 1}/${String(DATA.maps_year).slice(2)}. Этот список составлен раньше, поэтому здесь их не показываем.</p>`;
+  if (s.past || !s.cutoff.startsWith(String(DATA.maps_year))) {
+    return `<p class="note">Карты ударов и зон есть только с сезона ${DATA.maps_year - 1}/${String(DATA.maps_year).slice(2)}: бесплатных данных за прошлые сезоны нет.</p>`;
   }
   if (!maps) return '<p class="note">Для этого игрока нет данных об ударах и зонах на поле.</p>';
   const shots = maps.s.length
@@ -172,9 +205,17 @@ function mapsBlock(p, s) {
     <figure><h3>Где действует на поле</h3>${heatSvg(maps.h)}<p class="note">Атака вправо. Чем краснее клетка, тем чаще игрок там действовал. Матчей: ${maps.m}.</p></figure></div>`;
 }
 
-function openCard(id, seasonIndex = state.season) {
-  const s = DATA.seasons[seasonIndex], at = s.players.findIndex((x) => x.tm_id === id), p = s.players[at];
-  state.card = { at, seasonIndex };
+/* Место в списке, а у экзамена ещё и то, что вышло на самом деле. */
+function placeHtml(p, s) {
+  if (!s.past) return `<p>Место ${p.rank} из ${s.players.length}, ${esc(title(s).toLowerCase())}${p.rank <= s.top ? ", верхние 10%" : ""}</p>`;
+  const ranked = s.players.filter((x) => x.rank).length;
+  const place = p.rank ? `Место ${p.rank} из ${ranked} по прогнозу модели, ${p.picked ? "выбран в верхние 10%" : "в верхние 10% не вошёл"}` : "В экзаменационный список не входил: итог неизвестен";
+  return `<p><span class="badge">Экзамен, это не прогноз</span></p><p>${esc(title(s))}. ${place}</p><p>Что вышло к ${day(s.check_date)}: <b>${OUTCOMES[p.outcome]}</b></p>`;
+}
+
+function openCard(id, s = season()) {
+  const at = s.players.findIndex((x) => x.tm_id === id), p = s.players[at];
+  state.card = { at, s };
   const photo = DATA.photos[p.tm_id];
   const credit = photo ? `<p class="credit">Фото: <a href="${esc(photo.page)}" target="_blank" rel="noopener">${esc(photo.author)}</a>, ${esc(photo.license)}, обрезано</p>` : "";
   const threat = p.xt === undefined ? "" : `<p class="threat">Угроза (xT), перенос мяча в опасные зоны: <b>${p.xt}</b> из 100</p>`;
@@ -189,7 +230,7 @@ function openCard(id, seasonIndex = state.season) {
       <h2 id="card-name">${esc(p.name)}</h2>
       <p>${roleOf(p)?.one || POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}</p>
       <p>Цена на Transfermarkt на дату прогноза: <b>${esc(p.price_band)}</b>${p.price_date ? `, выставлена ${day(p.price_date)}` : ""}</p>
-      <p>Место ${p.rank} из ${s.players.length}, ${esc(title(s).toLowerCase())}${p.rank <= s.top ? ", верхние 10%" : ""}</p>
+      ${placeHtml(p, s)}
       <p><a href="https://www.transfermarkt.com/-/profil/spieler/${p.tm_id}" rel="noopener" target="_blank">Профиль на Transfermarkt</a></p></div></div>
     <div class="card-body">${credit}
       <h3>Профиль игрока</h3>
@@ -202,8 +243,8 @@ function openCard(id, seasonIndex = state.season) {
 }
 
 function stepCard(step) {
-  const { at, seasonIndex } = state.card, p = DATA.seasons[seasonIndex].players[at + step];
-  if (p) openCard(p.tm_id, seasonIndex);
+  const { at, s } = state.card, p = s.players[at + step];
+  if (p) openCard(p.tm_id, s);
 }
 
 /* ---------- Экзамен и журнал ---------- */
@@ -249,7 +290,7 @@ function journal() {
 
 /* Кандидаты без точной роли: называем поимённо, если их немного. */
 function noRole() {
-  const lists = DATA.seasons.map((s) => [s, s.players.filter((p) => !p.role)]).filter(([, found]) => found.length);
+  const lists = [...DATA.seasons, ...DATA.past].map((s) => [s, s.players.filter((p) => !p.role)]).filter(([, found]) => found.length);
   $("no-role").hidden = !lists.length;
   $("no-role").textContent = "У части кандидатов в профиле Transfermarkt нет точной роли. " + lists.map(([s, found]) =>
     `${title(s)}: ${found.length > 5 ? found.length : found.map((p) => `${p.name} (${p.club})`).join(", ")}`).join(". ")
@@ -261,7 +302,7 @@ function finale() {
   const left = Math.max(0, daysLeft(first.check_date));
   $("final-days").textContent = left ? `${left} ${plural(left, "день", "дня", "дней")}` : "Пора проверять";
   $("final-text").textContent = `до первой проверки. ${day(first.check_date)} рядом со списком ${first.season} появятся настоящие цены, и станет видно, где модель ошиблась.`;
-  const shown = new Map(DATA.seasons.flatMap((s) => s.players).filter((p) => DATA.photos[p.tm_id]).map((p) => [p.tm_id, p.name]));
+  const shown = new Map([...DATA.seasons, ...DATA.past].flatMap((s) => s.players).filter((p) => DATA.photos[p.tm_id]).map((p) => [p.tm_id, p.name]));
   $("credits").innerHTML = [...shown].sort((a, b) => a[1].localeCompare(b[1])).map(([id, name]) => {
     const photo = DATA.photos[id];
     return `<li>${esc(name)}: <a href="${esc(photo.page)}" target="_blank" rel="noopener">${esc(photo.author)}</a>, <a href="${esc(photo.license_url || photo.page)}" target="_blank" rel="noopener">${esc(photo.license)}</a></li>`;
@@ -286,16 +327,22 @@ function pickSeason(e) {
   const button = e.target.closest("button");
   if (!button) return;
   const bar = e.currentTarget, before = bar.getBoundingClientRect().top;
-  state.season = Number(button.dataset.i);
-  // на карте сразу показываем позицию первого места, чтобы красная точка была видна
-  state.mapPos = season().players[0].pos;
+  const { i, past } = button.dataset;
+  state.past = past === undefined ? null : Number(past);
+  if (i !== undefined) state.season = Number(i);
+  // на карте сразу показываем позицию первого места
+  state.mapPos = onMap().players[0].pos;
   state.mapRole = "";
   seasonButtons();
-  leagueOptions();
-  reset();
+  // экзамен меняет только карту, список выше остаётся как был
+  if (i === undefined) scatter();
+  else {
+    leagueOptions();
+    reset();
+  }
   // список выше мог стать короче или длиннее: нажатая кнопка остаётся на своём месте
   scrollBy({ top: bar.getBoundingClientRect().top - before, behavior: "instant" });
-  bar.querySelector(`[data-i="${state.season}"]`).focus({ preventScroll: true });
+  bar.querySelector(past === undefined ? `[data-i="${i}"]` : `[data-past="${past}"]`).focus({ preventScroll: true });
 }
 ["seasons", "map-seasons"].forEach((id) => $(id).addEventListener("click", pickSeason));
 // фильтр позиции над списком переключает и карту
@@ -328,11 +375,11 @@ $("rows").addEventListener("click", (e) => {
 });
 $("spotlight").addEventListener("click", (e) => {
   const button = e.target.closest("button");
-  if (button) openCard(Number(button.dataset.id), DATA.seasons.indexOf(MAIN[0]));
+  if (button) openCard(Number(button.dataset.id), MAIN[0]);
 });
 $("maps-row").addEventListener("pointerover", (e) => { if (e.target.dataset.id) link(e.target); });
 $("maps-row").addEventListener("pointerout", (e) => { if (e.target.dataset.id) unlink(); });
-$("maps-row").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id)); } });
+$("maps-row").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id), onMap()); } });
 addEventListener("scroll", () => { $("tip").hidden = true; }, { passive: true });
 $("card").addEventListener("click", (e) => {
   if (e.target === $("card") || e.target.closest("[data-close]")) $("card").close();
