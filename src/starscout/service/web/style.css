@@ -210,8 +210,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:
 /* слабые места: карточки по темам; нечётная последняя занимает весь ряд */
 .weak-group{font:800 1.3rem var(--display);margin:22px 0 8px}
 .weak{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#weak{scroll-margin-top:70px}
-.weak article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.weak article{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .weak article:last-child:nth-child(odd){grid-column:1/-1}
 .weak h5{font-size:1.05rem;font-weight:700;line-height:1.3;margin:0 0 4px}
 .weak p{margin:0;font-size:.95rem;max-width:none}
@@ -290,9 +289,21 @@ dialog[open]{animation:rise .3s var(--ease)}
 dialog::backdrop{background:rgb(5 26 17/.7)}
 html{scrollbar-gutter:stable}
 html:has(dialog[open]){overflow:hidden}
-#glossary{width:min(920px,100% - 24px)}
-#glossary .card-bar{align-items:center}
-#glossary h2{font-size:1.8rem;margin:0}
+#glossary,#limits{width:min(920px,100% - 24px)}
+.card-bar h2{font-size:1.8rem;margin:0}
+#glossary .card-bar,#limits .card-bar{align-items:center}
+.dialog-body{padding:0 16px 18px}
+/* три главные оговорки: крупное слово и одна строка */
+.caveats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:none}
+.caveats li{border-top:4px solid var(--yellow);padding-top:8px;max-width:none}
+.caveats b{display:block;font:800 3rem/1.1 var(--display)}
+/* значок «?» и его подсказка */
+.hint{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--simple);background:var(--panel);font-weight:700;font-size:.85rem;line-height:1;vertical-align:middle}
+.hint-box{position:fixed;inset:auto;margin:0;width:min(300px,100vw - 16px);padding:12px 14px;border:0;border-radius:12px;background:var(--ink);color:var(--page);font-size:.9rem;line-height:1.4;font-weight:400}
+.field{display:flex;flex-direction:column;font-size:.875rem;color:var(--muted);gap:2px}
+.field>span{display:flex;align-items:center;gap:6px}
+.filters .field label{display:inline}
+.field .hint{width:20px;height:20px;font-size:.75rem;margin:-4px 0}
 #glossary .glossary{padding:14px}
 #glossary svg{max-height:170px}
 .card-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -342,6 +353,7 @@ html:has(dialog[open]){overflow:hidden}
 @media (max-width:640px){
   .glossary article{flex-basis:100%}
   .weak{grid-template-columns:1fr}
+  .caveats{grid-template-columns:1fr}
   .filters{grid-template-columns:1fr 1fr}
   .filters label:first-child{grid-column:1/-1}
   .players button{grid-template-columns:44px 48px minmax(0,1fr);gap:4px 10px;padding:10px 10px 10px 6px}
@@ -356,7 +368,7 @@ html:has(dialog[open]){overflow:hidden}
   .avatar.huge{width:92px;height:118px}
   .card-body{padding:4px 14px 24px}
   .similar li{grid-template-columns:minmax(0,1fr) 110px}
-  dialog,#glossary{width:100%;max-width:100%;max-height:100%;height:100%;margin:0;border-radius:0}
+  dialog,#glossary,#limits{width:100%;max-width:100%;max-height:100%;height:100%;margin:0;border-radius:0}
   .bar-nav .logo{display:none}
   .radar text{font-size:12px}
   .scatter text{font-size:18px}

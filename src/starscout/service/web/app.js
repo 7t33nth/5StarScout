@@ -137,6 +137,10 @@ function render(from = 0) {
   const shown = found.slice(0, state.limit);
   $("season-note").textContent = `Прогноз на ${day(s.cutoff)}, записан ${day(s.made_on)}. Жёлтым отмечены верхние 10% списка, их ${s.top}.`;
   $("experiment").hidden = !s.experiment;
+  const missing = `${s.not_found} ${plural(s.not_found, "игрока", "игроков", "игроков")} в списке нет: `;
+  $("hint-list").textContent = s.experiment
+    ? missing + "у них нет свежей цены на Transfermarkt или не удалось уверенно сопоставить имя."
+    : missing + "их не удалось найти на Transfermarkt. Из Премьер-лиги игроков мало, потому что там цены часто выше €10 млн.";
   summary("list-summary", title(s), [[s.players.length, plural(s.players.length, "кандидат", "кандидата", "кандидатов")],
     [s.top, "в верхних 10%"], [s.check_date.slice(0, 4), "год проверки", 2000]]);
   $("count").textContent = found.length ? `Показано ${shown.length} из ${found.length}` : "Никого не нашлось. Убери один из фильтров.";
@@ -525,7 +529,21 @@ document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.addEventListener("close", () => { if (history.state?.dialog) history.back(); });
 });
 addEventListener("popstate", () => document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()));
-$("open-glossary").addEventListener("click", () => { openDialog($("glossary")); $("glossary").scrollTop = 0; });
+document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => {
+  const dialog = $(button.dataset.open);
+  openDialog(dialog);
+  dialog.scrollTop = 0;
+}));
+
+/* Подсказка «?» открывается нажатием (Esc и клик мимо закрывают сам браузер) и встаёт рядом со своим значком. */
+document.querySelectorAll(".hint-box").forEach((box) => box.addEventListener("toggle", (e) => {
+  if (e.newState !== "open") return;
+  const at = document.querySelector(`[popovertarget="${box.id}"]`).getBoundingClientRect();
+  box.style.left = `${Math.max(8, Math.min(at.left - 20, document.documentElement.clientWidth - box.offsetWidth - 8))}px`;
+  const below = at.bottom + 8;
+  box.style.top = `${below + box.offsetHeight > innerHeight ? at.top - box.offsetHeight - 8 : below}px`;
+}));
+addEventListener("scroll", () => document.querySelectorAll(".hint-box:popover-open").forEach((box) => box.hidePopover()), { passive: true });
 
 $("card").addEventListener("click", (e) => {
   const step = e.target.closest("[data-step]");

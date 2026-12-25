@@ -19,7 +19,7 @@
       <a class="logo" href="#top">5StarScout</a>
     <a href="#list">Списки</a><a href="#map">Карта</a><a href="#trust">Можно ли верить</a><a href="#how">Как это работает</a><a href="#journal">Журнал</a>
     </div>
-    <button type="button" class="bar-glossary" id="open-glossary" aria-haspopup="dialog">Словарь</button>
+    <button type="button" class="bar-glossary" id="open-glossary" data-open="glossary" aria-haspopup="dialog">Словарь</button>
   </div>
 </nav>
 
@@ -42,7 +42,8 @@
       <div>
         <h2 id="list-title">Кандидаты на рост цены</h2>
         <p>Полевые игроки до 25 лет, от 900 минут за сезон, с ценой на Transfermarkt от €0,5 до 10 млн.
-          Нажми на игрока: внутри профиль, а с сезона 2025/26 ещё удары и зоны на поле.</p>
+          Нажми на игрока: внутри профиль, а с сезона 2025/26 ещё удары и зоны на поле.
+          <button type="button" class="hint" popovertarget="hint-list" aria-label="Кого нет в списке">?</button><span class="hint-box" popover id="hint-list"></span></p>
       </div>
       <div class="summary" id="list-summary"></div>
     </div>
@@ -50,7 +51,8 @@
     <p class="note" id="season-note"></p>
     <div class="experiment" id="experiment" hidden>
       <p><strong>Это эксперимент, точность не заявляется.</strong> Модель училась только на топ-5 лигах, на вторых
-        дивизионах её никто не проверял. Итоги экзамена ниже к этому списку не относятся. Первая проверка в июле 2028 года.</p>
+        дивизионах её никто не проверял. Итоги экзамена ниже к этому списку не относятся. Первая проверка в июле 2028 года.
+        <button type="button" class="hint" popovertarget="hint-second" aria-label="Что не так с ценами вторых дивизионов">?</button><span class="hint-box" popover id="hint-second">Свежие цены есть не у всех и часто они зимние: часть роста могла случиться ещё до даты прогноза.</span></p>
     </div>
     <div class="filters">
       <label>Поиск<input id="q" type="search" placeholder="Игрок или клуб" autocomplete="off"></label>
@@ -87,7 +89,7 @@
     <div class="filters">
       <label>Сезон <select id="map-season"></select></label>
       <label>Позиция <select id="map-pos"><option value="DF">Защитники</option><option value="MF">Полузащитники</option><option value="FW">Нападающие</option></select></label>
-      <label>Роль на поле <select id="map-role"></select></label>
+      <div class="field"><span><label for="map-role">Роль на поле</label> <button type="button" class="hint" popovertarget="hint-role" aria-label="Откуда взяты роли">?</button><span class="hint-box" popover id="hint-role">Роль взята из нынешнего профиля Transfermarkt, а не из того сезона. Игроки без точной роли видны только при выборе «Все роли».</span></span><select id="map-role"></select></div>
     </div>
     <p class="note" id="map-count" aria-live="polite"></p>
     <div class="map-pair" id="maps-row">
@@ -113,7 +115,7 @@
       </div>
       <div>
         <p>В списке 2025/26 игроки не старше 21 года это 21% списка, но 17 из 26 жёлтых точек.</p>
-        <p>Связь у модели умеренная (0,32 на экзамене), поэтому часть жёлтых окажется ошибкой.</p>
+        <p>Связь у модели слабая (0,32 на экзамене), поэтому часть жёлтых окажется ошибкой.</p>
       </div>
     </div>
   </section>
@@ -153,7 +155,13 @@
           <th scope="col">Суммарная цена выросла</th><th scope="col">Подорожали вдвое</th><th scope="col">Подешевели</th></tr></thead>
           <tbody id="exam-rows"></tbody></table></div>
       </details>
-      <p>У модели и сайта есть ограничения, все они собраны в разделе <a href="#weak">«Слабые места»</a>.</p>
+      <h3>Что важно помнить</h3>
+      <ul class="caveats">
+        <li><b>0,32</b>Связь слабая: отдельный прогноз часто ошибается.</li>
+        <li><b>Цена</b>Речь о росте цены на Transfermarkt, а не о сумме трансфера.</li>
+        <li><b>3 позиции</b>Модель не отличает центрального защитника от крайнего.</li>
+      </ul>
+      <p><button type="button" class="btn" data-open="limits" aria-haspopup="dialog">Все ограничения</button></p>
     </div>
   </section>
 
@@ -165,27 +173,6 @@
       <li><b>Модель расставляет кандидатов</b><span>Чем выше место, тем сильнее ожидаемый рост по сравнению с остальными.</span></li>
       <li><b>Список записывается в журнал</b><span>Через два года рядом появятся настоящие цены.</span></li>
     </ol>
-      <h3 id="weak">Слабые места</h3>
-      <h4 class="weak-group">Данные</h4>
-      <div class="weak">
-        <article><h5>Цена это мнение</h5><p>Цена на Transfermarkt это мнение сообщества сайта, а не сумма трансфера.</p></article>
-        <article><h5>Не все игроки нашлись</h5><p>Часть игроков не удалось найти на Transfermarkt, и в списках их нет: <span id="not-found"></span>.</p></article>
-        <article><h5>За 2025/26 другой источник</h5><p>Модель училась на статистике игроков из FBref, а за сезон 2025/26 она взята из другого источника, PitchAPI. Показатели у них близки, но не одинаковы, и на этой смеси экзамена не было.</p></article>
-        <article><h5>Вторые дивизионы это эксперимент</h5><p>Модель на этих лигах не училась и не проверялась. Свежие цены там есть не у всех: берём только выставленные с августа 2025 года, поэтому многие игроки в список не попали. Цены в нём часто зимние, и часть роста после них могла случиться ещё до даты прогноза.</p></article>
-      </div>
-      <h4 class="weak-group">Модель и списки</h4>
-      <div class="weak">
-        <article><h5>Списки составлены задним числом</h5><p>Все списки составлены в декабре 2026 года. Цены, выставленные позже даты прогноза, модель не видела.</p></article>
-        <article><h5>Только три позиции</h5><p>Модель различает защитника, полузащитника и нападающего. Роли в прогноз не входят, это идея для следующей версии модели.</p></article>
-        <article><h5>Мало игроков из Премьер-лиги</h5><p>Там цены часто выше €10 млн, поэтому в списки попадают немногие.</p></article>
-        <article><h5>Будущей цены нет</h5><p>Модель не называет будущую цену.</p></article>
-      </div>
-      <h4 class="weak-group">Сайт</h4>
-      <div class="weak">
-        <article><h5>Роли взяты из нынешнего профиля</h5><p>Роли (например центральный или фланговый) нужны на сайте для сравнения. Они взяты из нынешнего профиля Transfermarkt, а не из того сезона.</p></article>
-        <article id="no-role"><h5>Не у всех есть точная роль</h5><p></p></article>
-        <article><h5>Карты ударов и зон не везде</h5><p>Они есть только с сезона 2025/26: бесплатных данных за прошлые сезоны нет.</p></article>
-      </div>
   </section>
 
   <section id="journal" class="wrap" aria-labelledby="journal-title">
@@ -242,6 +229,32 @@
           <path class="shape-a" d="M62 10L92 34L84 70L48 76L34 40Z"/><path class="shape-b" d="M100 14L130 36L124 68L90 80L74 44Z"/></svg>
         <h4>Похожие по стилю</h4><p>Игроки той же позиции с похожим соотношением показателей. 1 значит полное совпадение рисунка игры.</p></article>
     </div>
+</dialog>
+<dialog id="limits" aria-labelledby="limits-title">
+  <div class="card-bar"><h2 id="limits-title">Все ограничения</h2>
+    <button type="button" data-close aria-label="Закрыть список ограничений">✕</button></div>
+  <div class="dialog-body">
+      <h4 class="weak-group">Данные</h4>
+      <div class="weak">
+        <article><h5>Цена это мнение</h5><p>Цена на Transfermarkt это мнение сообщества сайта, а не сумма трансфера.</p></article>
+        <article><h5>Не все игроки нашлись</h5><p>Часть игроков не удалось найти на Transfermarkt, и в списках их нет: <span id="not-found"></span>.</p></article>
+        <article><h5>За 2025/26 другой источник</h5><p>Модель училась на статистике игроков из FBref, а за сезон 2025/26 она взята из другого источника, PitchAPI. Показатели у них близки, но не одинаковы, и на этой смеси экзамена не было.</p></article>
+        <article><h5>Вторые дивизионы это эксперимент</h5><p>Модель на этих лигах не училась и не проверялась. Свежие цены там есть не у всех: берём только выставленные с августа 2025 года, поэтому многие игроки в список не попали. Цены в нём часто зимние, и часть роста после них могла случиться ещё до даты прогноза.</p></article>
+      </div>
+      <h4 class="weak-group">Модель и списки</h4>
+      <div class="weak">
+        <article><h5>Списки составлены задним числом</h5><p>Все списки составлены в декабре 2026 года. Цены, выставленные позже даты прогноза, модель не видела.</p></article>
+        <article><h5>Только три позиции</h5><p>Модель различает защитника, полузащитника и нападающего. Роли в прогноз не входят, это идея для следующей версии модели.</p></article>
+        <article><h5>Мало игроков из Премьер-лиги</h5><p>Там цены часто выше €10 млн, поэтому в списки попадают немногие.</p></article>
+        <article><h5>Будущей цены нет</h5><p>Модель не называет будущую цену.</p></article>
+      </div>
+      <h4 class="weak-group">Сайт</h4>
+      <div class="weak">
+        <article><h5>Роли взяты из нынешнего профиля</h5><p>Роли (например центральный или фланговый) нужны на сайте для сравнения. Они взяты из нынешнего профиля Transfermarkt, а не из того сезона.</p></article>
+        <article id="no-role"><h5>Не у всех есть точная роль</h5><p></p></article>
+        <article><h5>Карты ударов и зон не везде</h5><p>Они есть только с сезона 2025/26: бесплатных данных за прошлые сезоны нет.</p></article>
+      </div>
+  </div>
 </dialog>
 <dialog id="card" aria-labelledby="card-name"></dialog>
 <div class="tip" id="tip" role="status" hidden></div>
