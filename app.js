@@ -69,7 +69,7 @@ function openCard(id) {
     `<li><div>${esc(s.name)}<span>${esc(s.club)}, сезон ${esc(s.season)}</span></div><b>${num(s.score)}</b></li>`).join("");
   $("card").innerHTML = `<form method="dialog"><button class="close">Закрыть</button></form>
     <h2 id="card-name">${esc(p.name)}</h2>
-    <p>${POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}. Оценка на дату прогноза: ${esc(p.price_band)}.<br>
+    <p>${POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}. Цена на Transfermarkt на дату прогноза: ${esc(p.price_band)}.<br>
     Место ${p.rank} из ${season.players.length} в списке сезона ${esc(season.season)}${p.rank <= season.top ? ", верхние 10%" : ""}.<br>
     <a href="https://www.transfermarkt.com/-/profil/spieler/${p.tm_id}" rel="noopener" target="_blank">Профиль на Transfermarkt</a></p>
     <p class="note">Ниже процентили среди игроков той же позиции: 90 значит «лучше, чем 90 из 100».</p>
