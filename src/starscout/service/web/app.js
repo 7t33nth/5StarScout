@@ -47,10 +47,9 @@ function hero() {
 }
 
 function shotSummary(shots) {
-  const goals = shots.filter((s) => s[3]).length, xg = shots.reduce((sum, s) => sum + s[2], 0) / 100;
+  const goals = shots.filter((s) => s[3]).length;
   return `<span><i class="dot goal"></i>${goals} ${plural(goals, "гол", "гола", "голов")}</span>
-    <span><i class="dot"></i>${shots.length} ${plural(shots.length, "удар", "удара", "ударов")}</span>
-    <span>xG ${num(xg, 1)}</span>`;
+    <span><i class="dot"></i>${shots.length} ${plural(shots.length, "удар", "удара", "ударов")}</span>`;
 }
 
 /* ---------- Список ---------- */
@@ -111,13 +110,6 @@ function reset() {
 }
 
 /* ---------- Карта кандидатов ---------- */
-/* Что стало с игроками, которых модель выбрала в верхние 10%. */
-function tally(picked, start = "Модель выбрала из них") {
-  const n = (kind) => picked.filter((p) => p.outcome === kind).length;
-  if (!picked.length) return "Модель здесь никого не выбрала.";
-  return `${start} ${picked.length}: подорожали вдвое ${n("double")}, подорожали меньше чем вдвое или не изменились в цене ${n("up")}, подешевели ${n("down")}.`;
-}
-
 /* Значок легенды рисуется теми же стилями, что и точки на графике. */
 const keyIcon = (shape) => `<svg class="scatter key" viewBox="0 0 20 20" aria-hidden="true">${shape}</svg>`;
 const keyDot = (cls) => keyIcon(`<circle class="${cls}" cx="10" cy="10" r="7"/>`);
@@ -129,11 +121,11 @@ function legend(s, hasFirst) {
   const items = s.past
     ? [...Object.entries(OUTCOMES).filter(([kind]) => kind !== "none" || s.players.some((p) => p.outcome === "none"))
         .map(([kind, text]) => [keyMark(kind), text]),
-      [keyMark("up", " picked"), "жирная обводка: модель выбрала игрока в верхние 10%"]]
+      [keyIcon('<circle class="ring-key" cx="10" cy="10" r="7"/>'), "модель выбрала в верхние 10%"]]
     : [[keyDot("best"), "игрок в верхних 10% списка"],
-      ...(hasFirst ? [[keyDot("first"), "первое место: лучший кандидат на рост цены по мнению модели"]] : []),
+      ...(hasFirst ? [[keyDot("first"), "лучший кандидат на рост цены по мнению модели"]] : []),
       [keyDot(""), "остальные игроки"]];
-  items.push([keyMid, "пунктир: середина среди игроков своей роли"]);
+  items.push([keyMid, "середина среди игроков своей роли"]);
   $("map-legend").innerHTML = items.map(([icon, text]) => `<li>${icon}${text}</li>`).join("");
 }
 
@@ -152,15 +144,25 @@ function mapMode(s) {
   $("map-season").value = past ? state.past : state.season;
 }
 
-/* Что за числа на осях, а у экзамена ещё и общий итог сезона отдельным абзацем. */
+/* Что за числа на осях: у каждого графика свой пункт. */
 function mapAbout(s, axes) {
-  $("map-about").textContent = `Первый график: вправо ${axes.x.text}; вверх ${axes.y.text} (средние перцентили). `
-    + "Второй: возраст и цена на дату прогноза, диапазоном.";
+  const item = (name, lines) => `<li><b>${name}</b>${lines.map((l) => `<span>${l}</span>`).join("")}</li>`;
+  $("map-about").innerHTML = item("Первый график, средние перцентили", [`Вправо: ${axes.x.text}`, `Вверх: ${axes.y.text}`])
+    + item("Второй график", ["Вправо: возраст", "Вверх: цена на дату прогноза, диапазоном"]);
+  examResult(s);
+}
+
+/* У экзамена общий итог сезона краткой таблицей. */
+function examResult(s) {
   $("map-result").hidden = !s.past;
   if (!s.past) return;
+  const picked = s.players.filter((p) => p.picked), n = (kind) => picked.filter((p) => p.outcome === kind).length;
   const lost = s.players.filter((p) => p.outcome === "none").length;
-  $("map-result").textContent = `Прогноз на ${day(s.cutoff)}, итог на ${day(s.check_date)}. ${tally(s.players.filter((p) => p.picked), "Во всём сезоне модель выбрала")}`
-    + (lost ? ` У ${lost} кандидатов нет цены через два года, в экзаменационный список они не входили.` : "");
+  const rows = [["Дата прогноза", day(s.cutoff)], ["Дата итога", day(s.check_date)], ["Модель выбрала в верхние 10%", picked.length],
+    ["Подорожали вдвое или больше", n("double")], ["Подорожали меньше чем вдвое или не изменились в цене", n("up")], ["Подешевели", n("down")]];
+  $("map-result").innerHTML = `<table class="result"><caption>Итог по всему сезону</caption><tbody>${rows.map(([name, value]) =>
+    `<tr><th scope="row">${name}</th><td>${value}</td></tr>`).join("")}</tbody></table>`
+    + (lost ? `<p class="note">У ${lost} кандидатов нет цены через два года, в экзаменационный список они не входили.</p>` : "");
 }
 
 function scatter() {
@@ -225,7 +227,7 @@ function mapsBlock(p, s) {
   }
   if (!maps) return '<p class="note">Для этого игрока нет данных об ударах и зонах на поле.</p>';
   const shots = maps.s.length
-    ? `${shotSvg(maps.s)}<p class="legend">${shotSummary(maps.s)}</p><p class="note">Чем крупнее круг, тем выше xG удара. Жёлтые круги это голы.</p>`
+    ? `${shotSvg(maps.s)}<p class="legend">${shotSummary(maps.s)}</p><p class="note">Всего xG ${num(maps.s.reduce((sum, x) => sum + x[2], 0) / 100, 1)}. Чем крупнее круг, тем выше xG удара.</p>`
     : '<p class="note">За сезон ни одного удара.</p>';
   return `<div class="maps"><figure><h3>Удары</h3>${shots}</figure>
     <figure><h3>Где действует на поле</h3>${heatSvg(maps.h)}<p class="note">Атака вправо. Чем краснее клетка, тем чаще игрок там действовал. Матчей: ${maps.m}.</p></figure></div>`;
