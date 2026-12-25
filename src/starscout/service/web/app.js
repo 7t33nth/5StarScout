@@ -581,8 +581,8 @@ function how() {
     method: h.method === "name_club" ? "по имени и клубу" : "по похожему имени и клубу",
     features: h.features, train_rows: count(h.train_rows),
     train_seasons: `с ${label(h.train_seasons[0])} по ${label(h.train_seasons[1])}`,
-    final, score: num(h.score, 3), start: num(h.start), sum: num(Number(h.score) - h.start), made: day(entry.made_on), check: day(entry.check_date),
-    clipped: num(h.clipped, 0), age: `${h.age} ${years(h.age)}`, mean_age: num(h.mean_age, 1), age_part: `+${num(h.age_part)}`,
+    final, score: num(h.score, 3), start: num(h.start, 3), sum: num(h.score - h.start, 3), made: day(entry.made_on), check: day(entry.check_date),
+    clipped: num(h.clipped, 0), age: `${h.age} ${years(h.age)}`, mean_age: num(h.mean_age, 1), age_part: `+${num(h.age_part, 3)}`,
     second: num(h.second, 3), air: num(h.air, 1), air_mean: num(h.air_mean, 1),
   };
   document.querySelectorAll("[data-how]").forEach((el) => { el.textContent = values[el.dataset.how]; });
@@ -590,7 +590,7 @@ function how() {
     ["Не старше 25 лет", young], ["От 900 минут", played], ["Цена €0,5–10 млн", final]]
     .map(([text, n]) => `<li><span>${text}</span><b>${count(n)}</b><i style="--w:${(n / total * 100).toFixed(1)}%"></i></li>`).join("");
   $("how-stats").innerHTML = bars(Object.entries(h.stats), 1);
-  if (h.parts) $("how-contrib").innerHTML = bars(Object.entries(h.parts).sort((a, b) => b[1] - a[1]), 2);
+  if (h.parts) $("how-contrib").innerHTML = bars(Object.entries(h.parts).sort((a, b) => b[1] - a[1]), 3);
   else $("how-parts").textContent = "Разбор балла сейчас недоступен: данные изменились после записи списка.";
 }
 

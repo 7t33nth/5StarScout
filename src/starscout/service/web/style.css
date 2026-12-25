@@ -431,7 +431,7 @@ html:has(dialog[open]){overflow:hidden}
   .diverge li{margin-bottom:10px}
 }
 @media (max-width:360px){
-  .diverge li{font-size:.85rem}
+  .diverge li{font-size:.8rem}
 }
 @media (prefers-reduced-motion:reduce){
   .how details[open] .diverge i i,.how details[open] .funnel i{animation:none}

@@ -80,10 +80,10 @@ def how_data(df: pd.DataFrame, rows: pd.DataFrame, entry: dict, season: int) -> 
             "train_rows": len(train),
             "train_seasons": [int(train.season.min()), int(train.season.max())],
             "stats": {label: round(float(row[column]), 1) for column, label in EXAMPLE_STATS.items()},
-            "start": round(start, 2), "clipped": clipped_share(df, season),
+            "start": round(start, 3), "clipped": clipped_share(df, season),
             "mean_age": float(model[0].mean_[columns.index("age")]),
             "age_part": float((row.age - model[0].mean_[columns.index("age")]) / model[0].scale_[columns.index("age")]
                               * model[-1].coef_[columns.index("age")]),
             "second": entry["players"][1]["score"], "air": float(row.aerials_won),
             "air_mean": float(df[(df.season == season) & (df.pos == row.pos) & (df.minutes >= 600)].aerials_won.mean()),
-            "parts": {name: round(value, 2) for name, value in parts.items()} if same else None}
+            "parts": {name: round(value, 3) for name, value in parts.items()} if same else None}
