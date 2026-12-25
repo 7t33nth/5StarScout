@@ -1,7 +1,8 @@
 """Сайт: списки из журнала, карточки игроков, итоги экзамена и объяснения.
 
-Публикуем только свои расчёты: место в списке, процентили, похожих игроков и диапазон оценки
-(DATA.md, §2). Точные оценки и исходные таблицы на сайт не попадают.
+Публикуем только свои расчёты: место в списке, процентили, похожих игроков и диапазон оценки,
+плюс картинки по игрокам из списков: удары и зоны на поле (DATA.md, §2).
+Точные оценки и исходные таблицы на сайт не попадают.
 """
 import json
 import shutil
@@ -17,6 +18,7 @@ from ..evaluation.backtest import season_label
 
 SITE = ROOT / "site"
 WEB = Path(__file__).parent / "web"
+PHOTOS = Path(__file__).parent / "photos.json"  # собирает data/photos.py
 REPO = "https://github.com/7t33nth/5StarScout"
 BANDS = [(5e5, 1e6, "€0,5–1 млн"), (1e6, 2e6, "€1–2 млн"), (2e6, 5e6, "€2–5 млн"), (5e6, 1e7, "€5–10 млн")]
 
@@ -77,7 +79,7 @@ def exam_data(report: dict) -> list[dict]:
 def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: dict[str, str],
                threat: pd.Series | None = None, journal_commit: str = "main", not_found: dict | None = None,
                out: Path = SITE, second: pd.DataFrame | None = None, second_not_found: int | None = None,
-               second_threat: pd.Series | None = None) -> Path:
+               second_threat: pd.Series | None = None, maps: dict | None = None, maps_year: int = 2026) -> Path:
     """entries — записи журнала; threat — xT за сезон 2025/26 по player_id.
 
     second — таблица вторых дивизионов: карточки экспериментального списка сравнивают внутри неё.
@@ -96,9 +98,13 @@ def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: d
         data["sha256"] = checksums[name]
         data["not_found"] = second_not_found if experiment else (not_found or {}).get(season)
         seasons.append(data)
-    payload = {"seasons": seasons, "exam": exam_data(report), "built": str(date.today()), "repo": REPO}
+    listed = {str(p["tm_id"]) for s in seasons for p in s["players"]}
+    photos = json.loads(PHOTOS.read_text(encoding="utf-8")) if PHOTOS.exists() else {}
+    payload = {"seasons": seasons, "exam": exam_data(report), "built": str(date.today()), "repo": REPO,
+               "photos": {k: v for k, v in photos.items() if k in listed},
+               "maps": maps or {}, "maps_year": maps_year}
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.js"):
+    for name in ("index.html", "style.css", "charts.js", "app.js"):
         shutil.copyfile(WEB / name, out / name)
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/")
     (out / "data.js").write_text(f"window.DATA={text};\n", encoding="utf-8")
