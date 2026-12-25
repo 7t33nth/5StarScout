@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5StarScout: кандидаты на рост оценки</title>
+<meta name="description" content="Прогнозы, у кого из молодых футболистов вырастет оценка Transfermarkt за два года, и журнал, который проверит их в 2027 году.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23155c3b'/><path d='M16 6l2.9 6.2 6.6.8-4.9 4.600 1.300 6.600L16 21l-5.900 3.200 1.300-6.600L6.500 13l6.600-.800z' fill='%23f4c531'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="field">
+  <svg class="chalk" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M600 0V520M0 24H1200"/><circle cx="600" cy="300" r="132"/><circle class="spot" cx="600" cy="300" r="5"/>
+    <path d="M0 140H150V460H0M1200 140H1050V460H1200"/>
+  </svg>
+  <div class="wrap">
+    <nav aria-label="Разделы">
+      <strong>5StarScout</strong>
+      <a href="#list">Списки</a><a href="#trust">Можно ли верить</a><a href="#journal">Журнал</a><a href="#how">Как это работает</a>
+    </nav>
+    <h1>Чья оценка вырастет за два года</h1>
+    <p class="lead">Модель смотрит на молодых футболистов из пяти главных лиг Европы и расставляет их по порядку.
+      Прогноз записывается один раз. Через два года видно, где она ошиблась.</p>
+    <ol class="slips" id="slips"></ol>
+  </div>
+</header>
+
+<main>
+  <section id="list" class="wrap" aria-labelledby="list-title">
+    <h2 id="list-title">Кандидаты на рост оценки</h2>
+    <p>Полевые игроки до 25 лет, от 900 минут за сезон, с оценкой Transfermarkt от €0,5 до 10 млн.
+      Нажми на игрока, чтобы увидеть его карточку.</p>
+    <div class="seasons" id="seasons" role="group" aria-label="Сезон"></div>
+    <p class="note" id="season-note"></p>
+    <div class="filters">
+      <label>Поиск<input id="q" type="search" placeholder="Игрок или клуб" autocomplete="off"></label>
+      <label>Лига<select id="league"><option value="">Все лиги</option></select></label>
+      <label>Позиция<select id="pos"><option value="">Все позиции</option><option value="DF">Защитники</option>
+        <option value="MF">Полузащитники</option><option value="FW">Нападающие</option></select></label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <table class="players">
+      <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Позиция</th>
+        <th scope="col">Возраст</th><th scope="col">Оценка на дату прогноза</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button type="button" class="more" id="more">Показать весь список</button>
+  </section>
+
+  <section id="trust" class="band">
+    <div class="wrap">
+      <h2>Можно ли верить</h2>
+      <p>Да, но осторожно. Перед этими списками модель сдала экзамен на двух сезонах, которые до него никто не смотрел.
+        Правила записали заранее, запуск был один.</p>
+      <h3>Насколько порядок в списке совпал с жизнью</h3>
+      <p>Число называется ранговой корреляцией. 0 означает случайный порядок, 1 идеальный. Мы сравнили модель
+        с более простой, которая знает только возраст, позицию, лигу, оценку и её рост за год.</p>
+      <div class="bars" id="bars"></div>
+      <p>Статистика игры помогла в обоих сезонах. При этом 0,32 это слабая связь: отдельный прогноз часто не сбывается.</p>
+      <h3>Что стало с верхними 10% списка</h3>
+      <div class="scroll"><table class="exam"><thead><tr><th scope="col">Сезон и группа</th>
+        <th scope="col">Общая оценка выросла</th><th scope="col">Подорожали вдвое</th><th scope="col">Подешевели</th></tr></thead>
+        <tbody id="exam-rows"></tbody></table></div>
+      <p><b>Здесь результат неоднозначный.</b> В сезоне 2022/23 верхушка простой модели подорожала сильнее, чем
+        верхушка полной. В 2023/24 вышло наоборот. Модель лучше расставляет весь список, чем угадывает будущих звёзд.</p>
+      <h3>Слабые места</h3>
+      <ul class="weak">
+        <li>Оценка Transfermarkt это мнение сообщества сайта, а не сумма сделки.</li>
+        <li>Оба списка составлены 24 декабря 2026 года, задним числом. Оценки позже даты прогноза модель не видела.</li>
+        <li>Часть игроков не удалось найти на Transfermarkt, и в списках их нет: <span id="not-found"></span>.</li>
+        <li>Модель училась на статистике FBref, а сезон 2025/26 посчитан по другому источнику, PitchAPI.
+          Показатели у них близки, но не одинаковы, и на этой смеси экзамена не было.</li>
+        <li>Из Премьер-лиги в списках мало игроков: там оценки часто выше €10 млн.</li>
+        <li>Вторых дивизионов пока нет: по двум лигам скачаны не все матчи.</li>
+        <li>Модель не называет будущую цену.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="journal" class="wrap">
+    <h2>Журнал прогнозов</h2>
+    <p>Записанный список больше не меняется. Он лежит в открытом репозитории вместе с контрольной суммой:
+      это отпечаток файла, и если изменить хоть одну букву, он станет другим.</p>
+    <div id="journal-entries"></div>
+  </section>
+
+  <section id="how" class="wrap">
+    <h2>Как это работает</h2>
+    <ol class="steps">
+      <li><b>Сезон заканчивается.</b> 15 июля берём всё, что известно к этому дню: статистику сезона и оценки.</li>
+      <li><b>Модель учится на прошлом.</b> Только на тех игроках, у которых два года уже прошли и результат известен.</li>
+      <li><b>Модель расставляет кандидатов.</b> Чем выше место, тем сильнее ожидаемый рост по сравнению с остальными.</li>
+      <li><b>Список записывается в журнал.</b> Через два года рядом появятся настоящие оценки.</li>
+    </ol>
+    <h3>Словарь</h3>
+    <dl>
+      <dt>Процентиль</dt><dd>Какую долю игроков той же позиции игрок превзошёл в этом сезоне. 90 значит «лучше, чем 90 из 100».</dd>
+      <dt>xG и npxG</dt><dd>Ожидаемые голы: сколько забил бы средний игрок с такими же ударами. npxG считается без пенальти.</dd>
+      <dt>xAG</dt><dd>То же для передач: сколько голов должны были принести передачи игрока под удар.</dd>
+      <dt>Действия до удара</dt><dd>Два последних действия команды перед ударом, в которых участвовал игрок.</dd>
+      <dt>Прогрессивные пасы и ведения</dt><dd>Те, что заметно продвигают мяч к чужим воротам.</dd>
+      <dt>xT</dt><dd>Угроза: насколько игрок переносит мяч в более опасные зоны. В прогноз не входит,
+        на двух сезонах он не помог предсказать рост оценки. Есть только для 2025/26.</dd>
+      <dt>Похожие по стилю</dt><dd>Игроки той же позиции с похожим соотношением показателей. 1 значит полное совпадение рисунка игры.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Статистика: FBref (через открытый набор на Kaggle) и PitchAPI. Оценки: Transfermarkt, из открытых выгрузок.
+    Код и правила исследования: <a id="repo">репозиторий на GitHub</a>. <span id="built"></span></p>
+</footer>
+
+<dialog id="card" aria-labelledby="card-name"></dialog>
+<noscript><p class="wrap">Для списков нужен JavaScript.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

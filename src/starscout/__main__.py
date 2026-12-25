@@ -10,10 +10,12 @@ from .evaluation.exam import load_exam_data, run_exam
 from .evaluation.exam import to_markdown as exam_markdown
 from .evaluation.report import run_backtest, to_markdown, write_report
 from .quality import quality_report
-from .service.site import build_site
+from .service.forecast import predict, with_live_season
+from .service.publish import publish_site
+from .service.record import record
 from .service.update import update
 
-COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge"]
+COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge", "forecast"]
 
 
 def main() -> None:
@@ -36,8 +38,12 @@ def main() -> None:
         print(out.read_text(encoding="utf-8"))
     elif command == "exam":
         print(exam_markdown(run_exam(load_exam_data)))
+    elif command == "forecast":
+        df = with_live_season(build_full()[0])[0]
+        for season in (2025, 2026):  # запись одноразовая: повторный запуск вызовет ошибку
+            print(f"Записан прогноз: {record(predict(df, season), season)}")
     elif command == "site":
-        print(f"Сайт собран: {build_site(build_full()[0])}")
+        print(f"Сайт собран: {publish_site()}")
     elif command == "update":
         print(f"Добавлено матчей: {update()}")
     elif command == "bridge":
