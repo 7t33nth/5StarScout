@@ -581,12 +581,13 @@ function how() {
     method: h.method === "name_club" ? "по имени и клубу" : "по похожему имени и клубу",
     features: h.features, train_rows: count(h.train_rows),
     train_seasons: `с ${label(h.train_seasons[0])} по ${label(h.train_seasons[1])}`,
-    final, score: num(h.score, 3), start: num(h.start), sha: entry.sha256.slice(0, 12), check: day(entry.check_date),
+    final, score: num(h.score, 3), start: num(h.start), made: day(entry.made_on), check: day(entry.check_date),
+    clipped: num(h.clipped, 0), age: `${h.age} ${years(h.age)}`, mean_age: num(h.mean_age, 1), age_part: `+${num(h.age_part)}`,
+    second: num(h.second, 3), air: num(h.air, 1), air_mean: num(h.air_mean, 1),
   };
   document.querySelectorAll("[data-how]").forEach((el) => { el.textContent = values[el.dataset.how]; });
-  document.querySelector("[data-how-link]").href = entry.file;
   $("how-funnel").innerHTML = [["Полевые игроки пяти лиг", total], ["Нашлись на Transfermarkt", found],
-    ["До 25 лет", young], ["От 900 минут", played], ["Цена €0,5–10 млн", final]]
+    ["Не старше 25 лет", young], ["От 900 минут", played], ["Цена €0,5–10 млн", final]]
     .map(([text, n]) => `<li><span>${text}</span><b>${count(n)}</b><i style="--w:${(n / total * 100).toFixed(1)}%"></i></li>`).join("");
   $("how-stats").innerHTML = bars(Object.entries(h.stats), 1);
   if (h.parts) $("how-contrib").innerHTML = bars(Object.entries(h.parts).sort((a, b) => b[1] - a[1]), 2);
