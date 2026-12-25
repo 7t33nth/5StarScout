@@ -56,7 +56,7 @@ function render() {
   $("rows").innerHTML = shown.map((p) => `<tr data-id="${p.tm_id}" class="${p.rank <= season.top ? "top" : ""}">
     <td class="rank">${p.rank}</td>
     <td class="who"><button type="button">${esc(p.name)}</button><small>${esc(p.club)}, ${esc(p.league)}</small></td>
-    <td>${POS[p.pos]}</td><td>${p.age} ${years(p.age)}</td><td>${esc(p.price_band)}${p.price_date ? `<small>оценка от ${month(p.price_date)}</small>` : ""}</td></tr>`).join("");
+    <td>${POS[p.pos]}</td><td>${p.age} ${years(p.age)}</td><td>${esc(p.price_band)}${p.price_date ? `<small>цена от ${month(p.price_date)}</small>` : ""}</td></tr>`).join("");
   $("more").hidden = narrowed || found.length <= SHORT;
   $("more").textContent = state.all ? "Свернуть список" : `Показать все ${found.length}`;
 }
@@ -74,7 +74,7 @@ function openCard(id) {
     `<li><div>${esc(s.name)}<span>${esc(s.club)}, сезон ${esc(s.season)}</span></div><b>${num(s.score)}</b></li>`).join("");
   $("card").innerHTML = `<form method="dialog"><button class="close">Закрыть</button></form>
     <h2 id="card-name">${esc(p.name)}</h2>
-    <p>${POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}. Оценка на дату прогноза: ${esc(p.price_band)}${p.price_date ? `, выставлена ${day(p.price_date)}` : ""}.<br>
+    <p>${POS[p.pos]}, ${esc(p.club)}, ${p.age} ${years(p.age)}. Цена на Transfermarkt на дату прогноза: ${esc(p.price_band)}${p.price_date ? `, выставлена ${day(p.price_date)}` : ""}.<br>
     Место ${p.rank} из ${season.players.length} в списке: ${esc(title(season).toLowerCase())}${p.rank <= season.top ? ", верхние 10%" : ""}.<br>
     <a href="https://www.transfermarkt.com/-/profil/spieler/${p.tm_id}" rel="noopener" target="_blank">Профиль на Transfermarkt</a></p>
     <p class="note">${season.experiment ? "Эксперимент: точность не заявляется. Сравнение только с игроками вторых дивизионов. " : ""}Ниже процентили среди игроков той же позиции: 90 значит «лучше, чем 90 из 100».</p>
@@ -100,7 +100,7 @@ function journal() {
     <p><a href="${esc(s.file)}">Открыть список в репозитории</a></p></div>`).join("");
   $("not-found").textContent = MAIN.map((s) => `${s.not_found} в сезоне ${s.season}`).join(", ") + " (из тех, кто сыграл от 900 минут)";
   const second = DATA.seasons.find((s) => s.experiment);
-  if (second && second.not_found) $("not-found").textContent += `; во вторых дивизионах ${second.not_found}, у них нет оценки за последние 400 дней или не удалось уверенно сопоставить имя`;
+  if (second && second.not_found) $("not-found").textContent += `; во вторых дивизионах ${second.not_found}, у них нет цены на Transfermarkt за последние 400 дней или не удалось уверенно сопоставить имя`;
 }
 
 $("seasons").addEventListener("click", (e) => {
