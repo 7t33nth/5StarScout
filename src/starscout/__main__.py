@@ -9,13 +9,15 @@ from .evaluation.analysis import analysis_report
 from .evaluation.exam import load_exam_data, run_exam
 from .evaluation.exam import to_markdown as exam_markdown
 from .evaluation.report import run_backtest, to_markdown, write_report
+from .evaluation.transfers import run_transfer_check
 from .quality import quality_report
 from .service.forecast import predict, with_live_season
 from .service.publish import publish_site
 from .service.record import record
 from .service.update import update
 
-COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge", "forecast"]
+COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge", "forecast",
+            "transfers"]
 
 
 def main() -> None:
@@ -46,6 +48,11 @@ def main() -> None:
         print(f"Сайт собран: {publish_site()}")
     elif command == "update":
         print(f"Добавлено матчей: {update()}")
+    elif command == "transfers":
+        out = ROOT / "reports" / "transfer_check.md"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(run_transfer_check(), encoding="utf-8")
+        print(out.read_text(encoding="utf-8"))
     elif command == "bridge":
         out = ROOT / "reports" / "bridge.md"
         out.parent.mkdir(exist_ok=True)

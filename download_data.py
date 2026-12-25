@@ -36,9 +36,12 @@ def from_r2(filename: str) -> None:
 def main() -> int:
     RAW.mkdir(parents=True, exist_ok=True)
     s6, s4 = "Top5_League_Players_2017to2024_dataset.csv", "player_valuations.csv"
+    deals = "transfers.csv"
     plan = {
         s6: [lambda: from_kaggle("emrey3lmaz/top-5-league-football-player-stats-2017-2025", s6)],
         s4: [lambda: from_r2(s4), lambda: from_kaggle("davidcariboo/player-scores", s4)],
+        # трансферы из того же набора S4, нужны только для python -m starscout transfers
+        deals: [lambda: from_r2(deals), lambda: from_kaggle("davidcariboo/player-scores", deals)],
     }
     failed = 0
     for name, ways in plan.items():
