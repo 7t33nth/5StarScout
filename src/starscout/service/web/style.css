@@ -42,7 +42,10 @@ button:disabled{cursor:default;opacity:.4}
 
 .bar-nav{position:fixed;inset:0 0 auto;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);transform:translateY(-105%);visibility:hidden;transition:transform .25s var(--ease),visibility .25s}
 .bar-nav.shown{transform:none;visibility:visible}
-.bar-nav .wrap{display:flex;gap:4px 22px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.bar-nav .wrap{display:flex;gap:14px;align-items:center;white-space:nowrap}
+.bar-links{flex:1;min-width:0;display:flex;gap:4px 22px;align-items:center;overflow-x:auto;scrollbar-width:none}
+/* словарь это окно, а не раздел: кнопка выглядит иначе, чем ссылки */
+.bar-glossary{flex:none;background:var(--yellow);color:#11241b;border:0;border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:700}
 .bar-nav a{text-decoration:none;color:var(--ink);padding:11px 0;font-size:.95rem}
 .bar-nav a:hover{text-decoration:underline}
 .bar-nav .logo{font:800 1.5rem var(--display);margin-right:auto}
@@ -54,7 +57,8 @@ button:disabled{cursor:default;opacity:.4}
 .clocks{display:flex;flex-wrap:wrap;gap:12px 36px;list-style:none;margin:32px 0 0;padding:0}
 .clocks li{display:flex;align-items:center;gap:10px;line-height:1.25}
 .clocks b{font-size:3.4rem;color:var(--yellow);font-variant-numeric:tabular-nums}
-.clocks span{max-width:16ch;font-size:.9rem}
+.clocks li>span{max-width:16ch;font-size:.9rem}
+.clocks em{font-style:normal}
 
 .spotlight button{display:block;width:100%;text-align:left;background:rgb(6 36 23/.55);border:1px solid rgb(255 255 255/.25);border-radius:16px;padding:18px;color:#fff;transition:transform .25s var(--ease)}
 .spotlight button:hover{transform:translateY(-4px)}
@@ -247,7 +251,7 @@ code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .steps b{display:block;margin:12px 0 4px;line-height:1.3}
 .steps span{display:block;color:var(--muted);font-size:.95rem}
 .glossary{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.glossary article{flex:0 0 calc(25% - 10.5px);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.glossary article{flex:0 0 calc(33.333% - 9.4px);background:var(--page);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .glossary svg{display:block;width:100%;height:auto;background:var(--turf);padding:8px}
 .glossary h4{margin:12px 16px 4px;font:800 1.45rem/1.1 var(--display)}
 .glossary p{margin:0 16px 16px;font-size:.9rem;color:var(--muted)}
@@ -263,9 +267,16 @@ code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .glossary .shape-b{fill:rgb(255 255 255/.3);stroke:#fff;stroke-width:2}
 
 /* ---------- финал ---------- */
-footer{padding:64px 0 40px;text-align:center}
+/* перед подвалом воздух, а цвет страницы плавно переходит в газон */
+footer{position:relative;margin-top:96px;padding:120px 0 40px;text-align:center}
+footer::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(var(--page),transparent);pointer-events:none}
 .final p{margin-inline:auto}
-.final .big{font-size:clamp(4rem,13vw,9rem);color:var(--yellow)}
+.final .days{display:flex;justify-content:center;align-items:center;gap:.22em;font-size:clamp(4rem,13vw,9rem);line-height:1;color:var(--yellow);font-variant-numeric:tabular-nums;max-width:none}
+.final .days[hidden]{display:none}
+.final .clock{display:flex;justify-content:center;gap:clamp(14px,4vw,32px);margin:14px auto 18px;font-size:.9rem}
+.final .clock>span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px}
+.final .clock b{color:#fff;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.ticking .reel i{transition-duration:.45s;transition-delay:0s}
 .final .hero-actions{justify-content:center;margin-block:28px}
 .credits{font-size:.85rem;text-align:left;max-width:760px;margin:0 auto}
 .credits summary{text-align:center}
@@ -277,6 +288,13 @@ footer .note{color:rgb(255 255 255/.75)}
 dialog{width:min(680px,100%);max-height:92vh;border:0;border-radius:16px;padding:0;color:var(--ink);background:var(--panel)}
 dialog[open]{animation:rise .3s var(--ease)}
 dialog::backdrop{background:rgb(5 26 17/.7)}
+html{scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
+#glossary{width:min(920px,100% - 24px)}
+#glossary .card-bar{align-items:center}
+#glossary h2{font-size:1.8rem;margin:0}
+#glossary .glossary{padding:14px}
+#glossary svg{max-height:170px}
 .card-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
 .card-bar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem}
 .card-bar [data-close]{margin-left:auto}
@@ -313,7 +331,6 @@ dialog::backdrop{background:rgb(5 26 17/.7)}
 .score i{display:block;height:8px;border-radius:4px;background:var(--g-defend)}
 .score b{font-size:.9rem;text-align:right}
 
-@media (max-width:1000px){.glossary article{flex-basis:calc(33.333% - 9.4px)}}
 @media (max-width:860px){
   .glossary article{flex-basis:calc(50% - 7px)}
   .under-map,.is-past .under-map{grid-template-columns:minmax(0,1fr);grid-template-areas:"legend" "result" "about";grid-template-rows:none}
@@ -339,7 +356,8 @@ dialog::backdrop{background:rgb(5 26 17/.7)}
   .avatar.huge{width:92px;height:118px}
   .card-body{padding:4px 14px 24px}
   .similar li{grid-template-columns:minmax(0,1fr) 110px}
-  dialog{max-width:100%;max-height:100%;height:100%;margin:0;border-radius:0}
+  dialog,#glossary{width:100%;max-width:100%;max-height:100%;height:100%;margin:0;border-radius:0}
+  .bar-nav .logo{display:none}
   .radar text{font-size:12px}
   .scatter text{font-size:18px}
   .scatter .soft{font-size:16px}

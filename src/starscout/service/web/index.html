@@ -15,8 +15,11 @@
 <body>
 <nav class="bar-nav" id="topbar" aria-label="Разделы">
   <div class="wrap">
-    <a class="logo" href="#top">5StarScout</a>
+    <div class="bar-links">
+      <a class="logo" href="#top">5StarScout</a>
     <a href="#list">Списки</a><a href="#map">Карта</a><a href="#trust">Можно ли верить</a><a href="#how">Как это работает</a><a href="#journal">Журнал</a>
+    </div>
+    <button type="button" class="bar-glossary" id="open-glossary" aria-haspopup="dialog">Словарь</button>
   </div>
 </nav>
 
@@ -162,30 +165,6 @@
       <li><b>Модель расставляет кандидатов</b><span>Чем выше место, тем сильнее ожидаемый рост по сравнению с остальными.</span></li>
       <li><b>Список записывается в журнал</b><span>Через два года рядом появятся настоящие цены.</span></li>
     </ol>
-    <h3>Словарь в картинках</h3>
-    <div class="glossary">
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" id="g-percentile"></svg>
-        <h4>Процентиль</h4><p>Какую долю игроков той же роли (например центральных защитников) игрок превзошёл. 90 значит «лучше, чем 90 из 100».</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <path class="line" d="M10 8H150M40 8V44H120V8M62 8V22H98V8M66 44Q80 56 94 44"/>
-          <circle class="goal" cx="80" cy="26" r="10"/><circle class="shot" cx="58" cy="52" r="5"/><circle class="shot" cx="116" cy="66" r="2.5"/></svg>
-        <h4>xG и npxG</h4><p>Ожидаемые голы: сколько забил бы средний игрок с такими же ударами. Чем крупнее круг, тем вернее гол. npxG без пенальти.</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <path class="move" d="M24 70L96 40"/><path class="move dash" d="M96 40L130 16"/><circle class="shot" cx="24" cy="70" r="6"/><circle class="shot" cx="96" cy="40" r="6"/><circle class="goal" cx="132" cy="15" r="7"/></svg>
-        <h4>xAG</h4><p>То же для передач: сколько голов должны были принести передачи игрока под удар.</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <path class="move" d="M16 72L52 56L92 62L122 30"/><circle class="shot" cx="52" cy="56" r="6"/><circle class="shot" cx="92" cy="62" r="6"/><circle class="goal" cx="124" cy="28" r="8"/></svg>
-        <h4>Действия до удара</h4><p>Два последних действия команды перед ударом, в которых участвовал игрок.</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <path class="line" d="M80 6V84M150 25H126V65H150"/><path class="move" d="M24 62L116 36"/><path class="head" d="M126 33L112 29L116 43Z"/><circle class="shot" cx="24" cy="62" r="6"/></svg>
-        <h4>Прогрессивные пасы и ведения</h4><p>Те, что заметно продвигают мяч к чужим воротам.</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <rect class="z1" x="10" y="8" width="35" height="74"/><rect class="z2" x="45" y="8" width="35" height="74"/><rect class="z3" x="80" y="8" width="35" height="74"/><rect class="z4" x="115" y="8" width="35" height="74"/></svg>
-        <h4>xT, угроза</h4><p>Насколько игрок переносит мяч в более опасные зоны. В прогноз не входит: на двух сезонах он не помог предсказать рост цены. Есть только для 2025/26.</p></article>
-      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
-          <path class="shape-a" d="M62 10L92 34L84 70L48 76L34 40Z"/><path class="shape-b" d="M100 14L130 36L124 68L90 80L74 44Z"/></svg>
-        <h4>Похожие по стилю</h4><p>Игроки той же позиции с похожим соотношением показателей. 1 значит полное совпадение рисунка игры.</p></article>
-    </div>
       <h3 id="weak">Слабые места</h3>
       <h4 class="weak-group">Данные</h4>
       <div class="weak">
@@ -220,7 +199,12 @@
 
 <footer class="turf">
   <div class="wrap final">
-    <p class="big" id="final-days"></p>
+    <div id="countdown">
+      <p class="big days"><span id="final-days"></span><span id="final-days-word"></span></p>
+      <p class="clock" aria-hidden="true"><span><b class="big" id="final-h"></b>часов</span>
+        <span><b class="big" id="final-m"></b>минут</span><span><b class="big" id="final-s"></b>секунд</span></p>
+    </div>
+    <p class="big days" id="due" hidden>Пора проверять</p>
     <p id="final-text"></p>
     <p class="hero-actions"><a class="btn solid" href="#list">Вернуться к спискам</a><a class="btn" id="repo">Код и правила на GitHub</a></p>
     <details class="credits"><summary>Источники данных и авторы фото</summary>
@@ -232,6 +216,33 @@
   </div>
 </footer>
 
+<dialog id="glossary" aria-labelledby="glossary-title">
+  <div class="card-bar"><h2 id="glossary-title">Словарь в картинках</h2>
+    <button type="button" data-close aria-label="Закрыть словарь">✕</button></div>
+  <div class="glossary">
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" id="g-percentile"></svg>
+        <h4>Процентиль</h4><p>Какую долю игроков той же роли (например центральных защитников) игрок превзошёл. 90 значит «лучше, чем 90 из 100».</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="line" d="M10 8H150M40 8V44H120V8M62 8V22H98V8M66 44Q80 56 94 44"/>
+          <circle class="goal" cx="80" cy="26" r="10"/><circle class="shot" cx="58" cy="52" r="5"/><circle class="shot" cx="116" cy="66" r="2.5"/></svg>
+        <h4>xG и npxG</h4><p>Ожидаемые голы: сколько забил бы средний игрок с такими же ударами. Чем крупнее круг, тем вернее гол. npxG без пенальти.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="move" d="M24 70L96 40"/><path class="move dash" d="M96 40L130 16"/><circle class="shot" cx="24" cy="70" r="6"/><circle class="shot" cx="96" cy="40" r="6"/><circle class="goal" cx="132" cy="15" r="7"/></svg>
+        <h4>xAG</h4><p>То же для передач: сколько голов должны были принести передачи игрока под удар.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="move" d="M16 72L52 56L92 62L122 30"/><circle class="shot" cx="52" cy="56" r="6"/><circle class="shot" cx="92" cy="62" r="6"/><circle class="goal" cx="124" cy="28" r="8"/></svg>
+        <h4>Действия до удара</h4><p>Два последних действия команды перед ударом, в которых участвовал игрок.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="line" d="M80 6V84M150 25H126V65H150"/><path class="move" d="M24 62L116 36"/><path class="head" d="M126 33L112 29L116 43Z"/><circle class="shot" cx="24" cy="62" r="6"/></svg>
+        <h4>Прогрессивные пасы и ведения</h4><p>Те, что заметно продвигают мяч к чужим воротам.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <rect class="z1" x="10" y="8" width="35" height="74"/><rect class="z2" x="45" y="8" width="35" height="74"/><rect class="z3" x="80" y="8" width="35" height="74"/><rect class="z4" x="115" y="8" width="35" height="74"/></svg>
+        <h4>xT, угроза</h4><p>Насколько игрок переносит мяч в более опасные зоны. В прогноз не входит: на двух сезонах он не помог предсказать рост цены. Есть только для 2025/26.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="shape-a" d="M62 10L92 34L84 70L48 76L34 40Z"/><path class="shape-b" d="M100 14L130 36L124 68L90 80L74 44Z"/></svg>
+        <h4>Похожие по стилю</h4><p>Игроки той же позиции с похожим соотношением показателей. 1 значит полное совпадение рисунка игры.</p></article>
+    </div>
+</dialog>
 <dialog id="card" aria-labelledby="card-name"></dialog>
 <div class="tip" id="tip" role="status" hidden></div>
 <noscript><p class="wrap">Для списков нужен JavaScript.</p></noscript>

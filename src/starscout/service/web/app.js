@@ -15,7 +15,13 @@ const day = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("ru-RU", { 
 const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 const years = (n) => plural(n, "год", "года", "лет");
 const month = (iso) => `${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
-const daysLeft = (iso) => Math.ceil((Date.parse(iso) - Date.now()) / 864e5);
+/* Сколько осталось до даты: дни, часы, минуты, секунды. Считается от часов компьютера каждый раз заново,
+   поэтому число верное и после долгого простоя вкладки в фоне. */
+const timeLeft = (iso) => {
+  const s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000));
+  return { total: s, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+};
+const firstCheck = () => [...MAIN].sort((a, b) => a.check_date.localeCompare(b.check_date));
 const scrollTo = (el, block = "start") => el.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block });
 const season = () => DATA.seasons[state.season];
 /* Что показывает карта: прогнозный список или сезон экзамена с известным итогом. */
@@ -31,11 +37,8 @@ function avatar(p, cls = "") {
 
 /* ---------- Шапка ---------- */
 function hero() {
-  $("clocks").innerHTML = [...MAIN].sort((a, b) => a.check_date.localeCompare(b.check_date)).map((s) => {
-    const left = daysLeft(s.check_date);
-    return `<li><b class="big" data-count="${Math.max(0, left)}">${Math.max(0, left)}</b>
-      <span>${plural(Math.max(0, left), "день", "дня", "дней")} до проверки списка ${esc(s.season)}</span></li>`;
-  }).join("");
+  $("clocks").innerHTML = firstCheck().map((s, i) =>
+    `<li><b class="big" id="clock-${i}"></b><span><em id="clock-word-${i}"></em> до проверки списка ${esc(s.season)}</span></li>`).join("");
   // в центре внимания первый в списке: его профиль в процентилях, то есть то, что можно сравнить с другими
   const p = MAIN[0].players[0];
   $("spotlight").innerHTML = `<button type="button" data-id="${p.tm_id}">
@@ -75,6 +78,8 @@ const counters = new IntersectionObserver((entries) => entries.forEach(({ isInte
   if (!isIntersecting) return;
   odometers[target.id].seen = true;
   roll(target);
+  // первая прокрутка медленная, дальше цифры щёлкают быстро
+  setTimeout(() => target.classList.add("ticking"), 2000);
   counters.unobserve(target);
 }), { threshold: 0.8 });
 
@@ -318,7 +323,7 @@ function openCard(id, s = season()) {
       ${radarSvg(p.stats)}<p class="keys">${groups}</p>${threat}
       ${mapsBlock(p, s)}
       <h3>Похожие по стилю</h3><ul class="similar">${similar}</ul></div>`;
-  if (!$("card").open) $("card").showModal();
+  openDialog($("card"));
   $("card").scrollTop = 0;
 }
 
@@ -378,9 +383,7 @@ function noRole() {
 }
 
 function finale() {
-  const first = [...MAIN].sort((a, b) => a.check_date.localeCompare(b.check_date))[0];
-  const left = Math.max(0, daysLeft(first.check_date));
-  $("final-days").textContent = left ? `${left} ${plural(left, "день", "дня", "дней")}` : "Пора проверять";
+  const first = firstCheck()[0];
   $("final-text").textContent = `до первой проверки. ${day(first.check_date)} рядом со списком ${first.season} появятся настоящие цены, и станет видно, где модель ошиблась.`;
   const shown = new Map([...DATA.seasons, ...DATA.past].flatMap((s) => s.players).filter((p) => DATA.photos[p.tm_id]).map((p) => [p.tm_id, p.name]));
   $("credits").innerHTML = [...shown].sort((a, b) => a[1].localeCompare(b[1])).map(([id, name]) => {
@@ -400,6 +403,40 @@ function percentileGlyph() {
 function leagueOptions() {
   const leagues = [...new Set(season().players.map((p) => p.league))].sort();
   $("league").innerHTML = '<option value="">Все лиги</option>' + leagues.map((l) => `<option>${esc(l)}</option>`).join("");
+}
+
+/* ---------- Живой счётчик ---------- */
+/* Число на барабанах: при первом появлении крутится от нуля, дальше меняет только цифры. */
+function meter(box, value, digits = 1) {
+  const text = String(value).padStart(digits, "0");
+  const wheels = box.querySelectorAll(".reel i");
+  const state = odometers[box.id] ??= { seen: calm.matches };
+  if (wheels.length !== text.length) {
+    box.innerHTML = reels(text, calm.matches ? text : 0);
+    if (!state.seen) counters.observe(box);
+  } else {
+    wheels.forEach((wheel, i) => { wheel.dataset.to = text[i]; });
+    box.querySelector(".sr").textContent = text;
+  }
+  if (state.seen) roll(box);
+}
+
+/* Дни на первом экране и в подвале берутся из одного расчёта. Экранный диктор сам это не зачитывает. */
+function tick() {
+  firstCheck().forEach((s, i) => {
+    const { d } = timeLeft(s.check_date);
+    meter($(`clock-${i}`), d);
+    $(`clock-word-${i}`).textContent = plural(d, "день", "дня", "дней");
+  });
+  const left = timeLeft(firstCheck()[0].check_date);
+  $("countdown").hidden = !left.total;
+  $("due").hidden = Boolean(left.total);
+  if (!left.total) return;
+  meter($("final-days"), left.d);
+  $("final-days-word").textContent = plural(left.d, "день", "дня", "дней");
+  meter($("final-h"), left.h, 2);
+  meter($("final-m"), left.m, 2);
+  meter($("final-s"), left.s, 2);
 }
 
 /* ---------- События ---------- */
@@ -471,8 +508,26 @@ $("maps-row").addEventListener("pointerover", (e) => { if (e.target.dataset.id) 
 $("maps-row").addEventListener("pointerout", (e) => { if (e.target.dataset.id) unlink(); });
 $("maps-row").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id), onMap()); } });
 addEventListener("scroll", () => { $("tip").hidden = true; }, { passive: true });
+/* Окно открывается поверх страницы и кладёт запись в историю:
+   тогда кнопка «назад» закрывает окно, а место чтения не сбивается. */
+function openDialog(dialog) {
+  if (dialog.open) return;
+  history.scrollRestoration = "manual";
+  history.pushState({ dialog: true }, "");
+  dialog.showModal();
+}
+
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+  });
+  // закрыли крестиком, Esc или мимо окна: убираем свою запись из истории
+  dialog.addEventListener("close", () => { if (history.state?.dialog) history.back(); });
+});
+addEventListener("popstate", () => document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()));
+$("open-glossary").addEventListener("click", () => { openDialog($("glossary")); $("glossary").scrollTop = 0; });
+
 $("card").addEventListener("click", (e) => {
-  if (e.target === $("card") || e.target.closest("[data-close]")) $("card").close();
   const step = e.target.closest("[data-step]");
   if (step) stepCard(Number(step.dataset.step));
 });
@@ -497,5 +552,9 @@ whyTop();
 journal();
 noRole();
 finale();
+tick();
+setInterval(tick, 1000);
+// вкладка вернулась из фона: не ждём следующей секунды
+document.addEventListener("visibilitychange", tick);
 percentileGlyph();
 document.querySelectorAll(".chart, .glossary article, .steps").forEach((el) => seen.observe(el));
