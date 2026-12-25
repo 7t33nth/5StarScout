@@ -233,8 +233,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:
 .timeline text{paint-order:stroke;stroke:var(--panel);stroke-width:8px;stroke-linejoin:round}
 .band .timeline text{stroke:var(--page)}
 .timeline .now-dot{fill:var(--red)}
-.timeline .pulse{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
-@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(2.2);opacity:0}}
+.timeline .pulse{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:pulse 4s ease-out infinite}
+/* редкий мягкий отклик: волна идёт в первые 40% круга, потом пауза */
+@keyframes pulse{0%{transform:scale(1);opacity:.6}40%,100%{transform:scale(1.6);opacity:0}}
 .timeline .flow{stroke:#fff;stroke-opacity:.55;stroke-width:4;stroke-dasharray:8 16;opacity:0;animation:flow 1s linear infinite}
 .chart.in .timeline .flow{opacity:1;transition:opacity .4s 1.2s}
 @keyframes flow{to{stroke-dashoffset:-24}}
