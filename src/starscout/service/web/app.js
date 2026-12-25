@@ -245,6 +245,15 @@ function journal() {
   if (second && second.not_found) $("not-found").textContent += `; во вторых дивизионах ${second.not_found}, у них нет цены на Transfermarkt за последние 400 дней или не удалось уверенно сопоставить имя`;
 }
 
+/* Кандидаты без точной роли: называем поимённо, если их немного. */
+function noRole() {
+  const lists = DATA.seasons.map((s) => [s, s.players.filter((p) => !p.role)]).filter(([, found]) => found.length);
+  $("no-role").hidden = !lists.length;
+  $("no-role").textContent = "У части кандидатов в профиле Transfermarkt нет точной роли. " + lists.map(([s, found]) =>
+    `${title(s)}: ${found.length > 5 ? found.length : found.map((p) => `${p.name} (${p.club})`).join(", ")}`).join(". ")
+    + ". В остальных списках таких нет. На карте они видны только во вкладке «Все», а их перцентили посчитаны среди всей позиции.";
+}
+
 function finale() {
   const first = [...MAIN].sort((a, b) => a.check_date.localeCompare(b.check_date))[0];
   const left = Math.max(0, daysLeft(first.check_date));
@@ -342,6 +351,7 @@ render();
 exam();
 whyTop();
 journal();
+noRole();
 finale();
 percentileGlyph();
 document.querySelectorAll(".chart, .glossary article, .steps").forEach((el) => seen.observe(el));
