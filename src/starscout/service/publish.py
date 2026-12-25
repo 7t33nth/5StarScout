@@ -9,6 +9,7 @@ from ..dataset import build_full
 from .forecast import LIVE_SEASON, live_rows, s6_missing, with_live_season
 from .maps import season_maps
 from .record import PUBLIC
+from .roles import add_roles, load_positions
 from .second import not_found as second_lost
 from .second import read_second, second_table
 from .site import SITE, build_site
@@ -37,5 +38,7 @@ def publish_site(out: Path = SITE) -> Path:
     listed = {p["tm_id"] for e in entries if e["cutoff"].startswith(str(LIVE_SEASON)) for p in e["players"]}
     # у вторых дивизионов свои пары: второе соответствие не должно затирать основное
     maps = season_maps(second_pairs | pairs, listed)
+    positions = load_positions()  # роли нужны только для картинок: прогнозы уже записаны в журнале
+    df, second = add_roles(df, positions), add_roles(second, positions)
     return build_site(df, entries, report, dict(zip(sums[1::2], sums[::2], strict=True)), threat,
                       commit, not_found, out, second, second_lost(second), second_threat, maps, LIVE_SEASON)

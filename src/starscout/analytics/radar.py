@@ -15,11 +15,17 @@ AXES = {
 
 
 def percentiles(df: pd.DataFrame, player_id: int, season: int, min_minutes: int = MIN_MINUTES) -> pd.Series:
-    """Доля игроков сравнения (в процентах), которых игрок превосходит по каждой метрике."""
+    """Доля игроков сравнения (в процентах), которых игрок превосходит по каждой метрике.
+
+    Сравниваем с той же позицией. Если в таблице есть роль (service/roles.py) и у игрока она
+    известна, то только с игроками той же роли.
+    """
     target = df[(df.player_id == player_id) & (df.season == season)]
     if len(target) != 1:
         raise ValueError(f"Нет игрока {player_id} в сезоне {season}")
     peers = df[(df.season == season) & (df.pos == target.pos.iloc[0]) & (df.minutes >= min_minutes)]
+    if "role" in df and pd.notna(target.role.iloc[0]):
+        peers = peers[peers.role == target.role.iloc[0]]
     return pd.Series({c: round(100 * (peers[c] < target[c].iloc[0]).mean()) for c in AXES})
 
 

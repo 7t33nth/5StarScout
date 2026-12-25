@@ -31,10 +31,11 @@ def price_band(value: float) -> str:
 
 
 def threat_percentiles(df: pd.DataFrame, threat: pd.Series, season: int) -> pd.Series:
-    """Процентиль xT на 90 минут внутри позиции. threat: player_id -> сумма xT за сезон."""
+    """Процентиль xT на 90 минут внутри позиции (и роли, если она известна). threat: player_id -> сумма xT."""
     peers = df[(df.season == season) & (df.minutes >= MIN_MINUTES)]
     per90 = (peers.player_id.map(threat) / peers.minutes * 90).set_axis(peers.player_id)
-    ranks = per90.groupby(peers.pos.to_numpy()).rank(pct=True)
+    group = peers.pos + peers.role.fillna("") if "role" in peers else peers.pos
+    ranks = per90.groupby(group.to_numpy()).rank(pct=True)
     return (ranks * 100).round()
 
 
@@ -50,6 +51,9 @@ def season_data(entry: dict, df: pd.DataFrame, season: int, threat: pd.Series | 
     """Одна запись журнала плюс карточки. Оценка и балл модели на сайт не нужны."""
     xt = None if threat is None else threat_percentiles(df, threat, season)
     top = round(len(entry["players"]) * TOP_SHARE)
+    roles = {}
+    if "role" in df:
+        roles = df[(df.season == season) & df.role.notna()].set_index("player_id").role.to_dict()
     players = []
     keys = ["rank", "tm_id", "name", "club", "league", "pos", "age", "price_band"]
     if entry.get("experiment"):
@@ -57,6 +61,7 @@ def season_data(entry: dict, df: pd.DataFrame, season: int, threat: pd.Series | 
     for p in entry["players"]:
         item = {key: p[key] for key in keys}
         item |= card(df, p["tm_id"], season)
+        item["role"] = roles.get(p["tm_id"])
         if xt is not None and p["tm_id"] in xt.index and pd.notna(xt[p["tm_id"]]):
             item["xt"] = int(xt[p["tm_id"]])
         players.append(item)

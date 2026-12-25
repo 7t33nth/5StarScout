@@ -8,6 +8,7 @@ import pytest
 
 from starscout.service import journal
 from starscout.service.maps import season_maps
+from starscout.service.roles import role
 from starscout.service.site import price_band
 from starscout.service.update import REQUIRED, BadDataError, publish, update, validate
 
@@ -252,3 +253,17 @@ def test_season_maps_sums_matches(tmp_path):
     assert result[7]["m"] == 2
     assert result[7]["h"][1 * 12 + 2] == 6
     assert result[7]["s"] == [[90.0, 30.0, 17, 1]] * 2
+
+
+@pytest.mark.parametrize(("pos", "detailed", "expected"), [
+    ("DF", "Defender - Left-Back", "w"),
+    ("DF", "Defender - Centre-Back", "c"),
+    ("FW", "Attack - Right Winger", "w"),
+    ("FW", "Attack - Centre-Forward", "c"),
+    ("MF", "Midfield - Defensive Midfield", "d"),
+    ("MF", "Attack - Left Winger", "a"),
+    ("MF", "Midfield", None),
+    ("DF", None, None),
+])
+def test_role(pos, detailed, expected):
+    assert role(pos, detailed) == expected
