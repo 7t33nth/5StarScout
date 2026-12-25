@@ -35,6 +35,41 @@ EXCLUDE = {
            1018938, 1110406, 1113451,
 }
 
+# Найдены в статьях Википедии и категориях Commons, отобраны глазами: ID -> (файл, кадр).
+# Кадр (x, y, увеличение) нужен, когда игрок снят в полный рост: x и y это место лица в процентах.
+EXTRA = {
+    568333: ("Adam Obert.jpg", None),  # Adam Obert
+    569140: ("Lassine Sinayoko (cropped).jpg", None),  # Lassine Sinayoko
+    743496: ("Kevin Danois (cropped1).jpg", None),  # Kévin Danois
+    743599: ("Emersonn 220826.jpg", (49, 25, 2.8)),  # Emersonn
+    298635: ("Grigoris Kastanos (crop).jpg", (41, 13, 2.5)),  # Grigoris Kastanos
+    698164: ("Freddie Potts (cropped).jpeg", None),  # Freddie Potts
+    563137: ("Navarro RSO.jpg", None),  # Robert Navarro
+    715683: ("Naím García 2021 (cropped).jpg", (50, 10, 2.4)),  # Naim García
+    720038: ("Pablo Torre 2026.png", None),  # Pablo Torre
+    278531: ("Luperto2024.png", None),  # Sebastiano Luperto
+    453870: ("U19 DFB Perspektivteam, Duisburg-Wedau (cropped).jpg", None),  # Benedict Hollerbach
+    919515: ("Lens - Stade Rennais (20-08-2023) 56 (cropped).jpg", None),  # Jeanuël Belocian
+    344072: ("Kelvin Amian Adou (2018-04-21) 3.jpg", (52, 14, 2.8)),  # Kelvin Amian
+    668547: ("Maximo Perrone (cropped).jpg", None),  # Máximo Perrone
+    980576: ("Amine Salama.jpg", None),  # Amine Salama
+    464599: ("Nicolas Madsen 05042025 (1).jpg", (37, 20, 2.4)),  # Nicolas Madsen
+    454863: ("Andras Schäfer 2022-04-20 Fußball, Männer, DFB-Pokal, RB Leipzig - 1. FC Union Berlin 1DX 8289 by Stepro (cropped).jpg", None),  # András Schäfer  # noqa: E501
+    503075: ("Sweden - Greece9 (cropped).jpg", None),  # Isak Hien
+    569663: ("Mathias Kvistgaarden 2020.jpg", None),  # Mathias Kvistgaarden
+    313094: ("RC Lens - OGC Nice (10-04-2022) 30.jpg", (54, 10, 2.2)),  # Jordan Lotomba
+    588426: ("Sortie des vestiaires (cropped) (cropped).jpg", None),  # Saúl Coco
+    652275: ("RC Lens - Lille OSC (08-10-2023) 17 (cropped).jpg", None),  # Hákon Arnar Haraldsson
+    628366: ("Lucas Beltran.jpg", None),  # Lucas Beltrán
+    450050: ("Jean‐Ricner Bellegarde 01112025 (3) (cropped).jpg", None),  # noqa: E501
+    387687: ("César Montes.png", None),  # César Montes
+    284854: ("Матч «Динамо» - «Барселона» 0-4. 24 ноября 2020 года — 1166798 (Carles Aleñá).jpg", (38, 11, 2.2)),  # Carles Aleñá  # noqa: E501
+    261905: ("Suat Serdar.jpg", None),  # Suat Serdar
+    242063: ("Vaclav Cerny 2016.jpg", (52, 11, 1.8)),  # Václav Černý
+    374040: ("RC Lens - AS Nancy-Lorraine (19-01-2019) 33.jpg", (55, 14, 1.5)),  # Vincent Marchetti
+    550116: ("Frosinone Calcio - Benito Stirpe - vs Genoa 14 5 2023 - Monterisi ANT 4587.jpg", (52, 12, 2.2)),  # Ilario Monterisi  # noqa: E501
+}
+
 
 def chunks(items: list, size: int):
     for start in range(0, len(items), size):
@@ -97,6 +132,13 @@ def license_info(names: list[str]) -> dict[str, dict]:
     return found
 
 
+def extra_photos() -> dict[str, dict]:
+    """Отобранные вручную снимки с подписями и кадром."""
+    licensed = license_info(sorted(name for name, _ in EXTRA.values()))
+    return {str(tm_id): licensed[name] | ({"crop": list(crop)} if crop else {})
+            for tm_id, (name, crop) in EXTRA.items() if name in licensed}
+
+
 def journal_ids() -> list[int]:
     """Все, у кого есть карточка на сайте: списки из журнала и кандидаты экзамена."""
     ids = {p["tm_id"] for season in exam_rows(load_exam_data()) for p in season["players"]}
@@ -111,8 +153,17 @@ def run() -> None:
     licensed = license_info(sorted(set(files.values())))
     photos = {str(tm_id): licensed[name] for tm_id, name in sorted(files.items())
               if name in licensed and tm_id not in EXCLUDE}
+    photos |= extra_photos()
     OUT.write_text(json.dumps(photos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Игроков на сайте: {len(ids)}, фото найдено: {len(photos)}")
+
+
+def add_extra() -> None:
+    """Дописывает ручные снимки в photos.json, не перестраивая остальные."""
+    photos = json.loads(OUT.read_text(encoding="utf-8")) | extra_photos()
+    photos = dict(sorted(photos.items(), key=lambda item: int(item[0])))
+    OUT.write_text(json.dumps(photos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"Всего фото: {len(photos)}")
 
 
 if __name__ == "__main__":

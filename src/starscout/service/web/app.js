@@ -27,12 +27,20 @@ const season = () => DATA.seasons[state.season];
 /* Что показывает карта: прогнозный список или сезон экзамена с известным итогом. */
 const onMap = () => (state.past === null ? season() : DATA.past[state.past]);
 
-/* Фото из Wikimedia Commons или заглушка с инициалами, если свободного снимка нет. */
+/* Фото из Wikimedia Commons или нарисованный футболист с инициалами, если свободного снимка нет. */
 function avatar(p, cls = "") {
   const initials = p.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
   const photo = DATA.photos[p.tm_id];
-  const img = photo ? `<img src="${esc(photo.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-  return `<span class="avatar ${cls}" aria-hidden="true"><b>${esc(initials)}</b>${img}</span>`;
+  // у снимков в полный рост приближаем лицо и ставим его в центр, чуть выше середины круга
+  const [x, y, zoom] = photo?.crop || [];
+  const origin = (point, target) => Math.min(100, Math.max(0, (zoom * point - target) / (zoom - 1)));
+  const crop = zoom ? ` style="object-position:${x}% ${y}%;transform-origin:${origin(x, 50)}% ${origin(y, 42)}%;transform:scale(${zoom})"` : "";
+  const img = photo ? `<img${crop} src="${esc(photo.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+  // голова, плечи и футболка одного цвета для всех: цвета клубов и номера не выдумываем
+  const player = `<svg class="kit" viewBox="0 0 48 48" preserveAspectRatio="xMidYMax meet"><circle class="head" cx="24" cy="13" r="8.5"/>
+    <path class="shirt" d="M17 22.5 7 27 3 37l7 3 2-4v12h24V36l2 4 7-3-4-10-10-4.5c-1.500 2.500-4 3.500-7 3.500s-5.500-1-7-3.500z"/>
+    <text x="24" y="39" text-anchor="middle">${esc(initials)}</text></svg>`;
+  return `<span class="avatar ${cls}" aria-hidden="true">${player}${img}</span>`;
 }
 
 /* ---------- Шапка ---------- */

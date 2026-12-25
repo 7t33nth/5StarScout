@@ -83,6 +83,18 @@
   "license": "CC BY-SA 2.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
  },
+ "242063": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Vaclav_Cerny_2016.jpg/330px-Vaclav_Cerny_2016.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vaclav_Cerny_2016.jpg",
+  "author": "Femke Kruize",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "crop": [
+   52,
+   11,
+   1.8
+  ]
+ },
  "242273": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Chirivella_asse_fcn_2425.png/330px-Chirivella_asse_fcn_2425.png",
   "page": "https://commons.wikimedia.org/wiki/File:Chirivella_asse_fcn_2425.png",
@@ -195,6 +207,13 @@
   "license": "CC BY-SA 2.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
  },
+ "261905": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Suat_Serdar.jpg/330px-Suat_Serdar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Suat_Serdar.jpg",
+  "author": "Елена Рыбакова",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
  "263361": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/FC_Admira_Wacker_vs._SK_Rapid_Wien_2015-12-02_%28154%29.jpg/330px-FC_Admira_Wacker_vs._SK_Rapid_Wien_2015-12-02_%28154%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:FC_Admira_Wacker_vs._SK_Rapid_Wien_2015-12-02_(154).jpg",
@@ -234,6 +253,13 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Rominigue_Kouam%C3%A9_Philadelphia_Chicago_10.26.25-073_%28cropped%29.jpg/330px-Rominigue_Kouam%C3%A9_Philadelphia_Chicago_10.26.25-073_%28cropped%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Rominigue_Kouam%C3%A9_Philadelphia_Chicago_10.26.25-073_(cropped).jpg",
   "author": "Bryan Berlin",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "278531": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Luperto2024.png/330px-Luperto2024.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Luperto2024.png",
+  "author": "Sandrino 14",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -278,6 +304,18 @@
   "author": "Steffen Prößdorf",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "284854": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%91%D0%B0%D1%80%D1%81%D0%B5%D0%BB%D0%BE%D0%BD%D0%B0%C2%BB_0-4._24_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1166798_%28Carles_Ale%C3%B1%C3%A1%29.jpg/330px-%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%91%D0%B0%D1%80%D1%81%D0%B5%D0%BB%D0%BE%D0%BD%D0%B0%C2%BB_0-4._24_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1166798_%28Carles_Ale%C3%B1%C3%A1%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%82%D1%87_%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB_-_%C2%AB%D0%91%D0%B0%D1%80%D1%81%D0%B5%D0%BB%D0%BE%D0%BD%D0%B0%C2%BB_0-4._24_%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8F_2020_%D0%B3%D0%BE%D0%B4%D0%B0_%E2%80%94_1166798_(Carles_Ale%C3%B1%C3%A1).jpg",
+  "author": "Olga Shcherbytska",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "crop": [
+   38,
+   11,
+   2.2
+  ]
  },
  "284884": {
   "src": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Oscar_Rodriguez_Arnaiz.jpg",
@@ -391,6 +429,18 @@
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
  },
+ "298635": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Grigoris_Kastanos_%28crop%29.jpg/330px-Grigoris_Kastanos_%28crop%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grigoris_Kastanos_(crop).jpg",
+  "author": "Botend",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "crop": [
+   41,
+   13,
+   2.5
+  ]
+ },
  "298975": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Lens_-_Marseille_%2803-02-2021%29_39.jpg/330px-Lens_-_Marseille_%2803-02-2021%29_39.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Lens_-_Marseille_(03-02-2021)_39.jpg",
@@ -425,6 +475,18 @@
   "author": "Photo by Fuarceudin1896 Cropped by Serg Stallone",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "313094": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/RC_Lens_-_OGC_Nice_%2810-04-2022%29_30.jpg/330px-RC_Lens_-_OGC_Nice_%2810-04-2022%29_30.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_OGC_Nice_(10-04-2022)_30.jpg",
+  "author": "Supporterhéninois",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "crop": [
+   54,
+   10,
+   2.2
+  ]
  },
  "315145": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Lens_-_Reims_%2812-05-2023%29_10_%28cropped%29.jpg/330px-Lens_-_Reims_%2812-05-2023%29_10_%28cropped%29.jpg",
@@ -642,6 +704,18 @@
   "author": "Vux33",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "344072": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Kelvin_Amian_Adou_%282018-04-21%29_3.jpg/330px-Kelvin_Amian_Adou_%282018-04-21%29_3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kelvin_Amian_Adou_(2018-04-21)_3.jpg",
+  "author": "Gaillac",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "crop": [
+   52,
+   14,
+   2.8
+  ]
  },
  "344151": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Bilal_Boutobba.jpg/330px-Bilal_Boutobba.jpg",
@@ -944,6 +1018,18 @@
   "license": "CC BY 3.0",
   "license_url": "https://creativecommons.org/licenses/by/3.0"
  },
+ "374040": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/RC_Lens_-_AS_Nancy-Lorraine_%2819-01-2019%29_33.jpg/330px-RC_Lens_-_AS_Nancy-Lorraine_%2819-01-2019%29_33.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_AS_Nancy-Lorraine_(19-01-2019)_33.jpg",
+  "author": "Supporterhéninois",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "crop": [
+   55,
+   14,
+   1.5
+  ]
+ },
  "374139": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Junior_Firpo_15032025_%281%29.jpg/330px-Junior_Firpo_15032025_%281%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Junior_Firpo_15032025_(1).jpg",
@@ -1048,6 +1134,13 @@
   "author": "Sven Mandel",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "387687": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/C%C3%A9sar_Montes.png/330px-C%C3%A9sar_Montes.png",
+  "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9sar_Montes.png",
+  "author": "Selección Nacional de México",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0"
  },
  "388545": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ricard_S%C3%A1nchez.jpg/330px-Ricard_S%C3%A1nchez.jpg",
@@ -1532,6 +1625,13 @@
   "license": "CC BY 3.0",
   "license_url": "https://creativecommons.org/licenses/by/3.0"
  },
+ "450050": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Jean%E2%80%90Ricner_Bellegarde_01112025_%283%29_%28cropped%29.jpg/330px-Jean%E2%80%90Ricner_Bellegarde_01112025_%283%29_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jean%E2%80%90Ricner_Bellegarde_01112025_(3)_(cropped).jpg",
+  "author": "Timmy96",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
  "451906": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/2025-04-23_-_FC_St_Pauli_-_David_Nemeth_1.jpg/330px-2025-04-23_-_FC_St_Pauli_-_David_Nemeth_1.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:2025-04-23_-_FC_St_Pauli_-_David_Nemeth_1.jpg",
@@ -1543,6 +1643,20 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/FC_Liefering_gegen_Austria_Lustenau_%285._April_2019%29_50.jpg/330px-FC_Liefering_gegen_Austria_Lustenau_%285._April_2019%29_50.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:FC_Liefering_gegen_Austria_Lustenau_(5._April_2019)_50.jpg",
   "author": "Werner100359",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "453870": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/U19_DFB_Perspektivteam%2C_Duisburg-Wedau_%28cropped%29.jpg/330px-U19_DFB_Perspektivteam%2C_Duisburg-Wedau_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:U19_DFB_Perspektivteam,_Duisburg-Wedau_(cropped).jpg",
+  "author": "Winfrey",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "454863": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Andras_Sch%C3%A4fer_2022-04-20_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFB-Pokal%2C_RB_Leipzig_-_1._FC_Union_Berlin_1DX_8289_by_Stepro_%28cropped%29.jpg/330px-Andras_Sch%C3%A4fer_2022-04-20_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFB-Pokal%2C_RB_Leipzig_-_1._FC_Union_Berlin_1DX_8289_by_Stepro_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Andras_Sch%C3%A4fer_2022-04-20_Fu%C3%9Fball,_M%C3%A4nner,_DFB-Pokal,_RB_Leipzig_-_1._FC_Union_Berlin_1DX_8289_by_Stepro_(cropped).jpg",
+  "author": "crop by Wagentje",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -1636,6 +1750,18 @@
   "author": "Lanthan2003",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "464599": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Nicolas_Madsen_05042025_%281%29.jpg/330px-Nicolas_Madsen_05042025_%281%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nicolas_Madsen_05042025_(1).jpg",
+  "author": "Timmy96",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "crop": [
+   37,
+   20,
+   2.4
+  ]
  },
  "465717": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Jayden_Bogle_13092025_%286%29.jpg/330px-Jayden_Bogle_13092025_%286%29.jpg",
@@ -1980,6 +2106,13 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "503075": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Sweden_-_Greece9_%28cropped%29.jpg/330px-Sweden_-_Greece9_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sweden_-_Greece9_(cropped).jpg",
+  "author": "Mikael Hervestad",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "504153": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Joe_Scally_Australia_v_USA_19_June_2026-68_%28cropped%29.jpg/330px-Joe_Scally_Australia_v_USA_19_June_2026-68_%28cropped%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Joe_Scally_Australia_v_USA_19_June_2026-68_(cropped).jpg",
@@ -2281,6 +2414,18 @@
   "license": "Public domain",
   "license_url": ""
  },
+ "550116": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Frosinone_Calcio_-_Benito_Stirpe_-_vs_Genoa_14_5_2023_-_Monterisi_ANT_4587.jpg/330px-Frosinone_Calcio_-_Benito_Stirpe_-_vs_Genoa_14_5_2023_-_Monterisi_ANT_4587.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frosinone_Calcio_-_Benito_Stirpe_-_vs_Genoa_14_5_2023_-_Monterisi_ANT_4587.jpg",
+  "author": "Antonio Fraioli",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "crop": [
+   52,
+   12,
+   2.2
+  ]
+ },
  "552912": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Bruno_M%C3%A9ndez_Corinthians.jpg/330px-Bruno_M%C3%A9ndez_Corinthians.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Bruno_M%C3%A9ndez_Corinthians.jpg",
@@ -2337,6 +2482,13 @@
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
+ "563137": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Navarro_RSO.jpg/330px-Navarro_RSO.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Navarro_RSO.jpg",
+  "author": "Giovanni Batista Rodriguez from San Sebastian-Donostia, España",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
  "564305": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/MichelAdopo.png/330px-MichelAdopo.png",
   "page": "https://commons.wikimedia.org/wiki/File:MichelAdopo.png",
@@ -2379,6 +2531,13 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "568333": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Adam_Obert.jpg/330px-Adam_Obert.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adam_Obert.jpg",
+  "author": "SonoGrazy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "568698": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Lens_-_Orl%C3%A9ans_%2809-03-2020%29_46.jpg/330px-Lens_-_Orl%C3%A9ans_%2809-03-2020%29_46.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Lens_-_Orl%C3%A9ans_(09-03-2020)_46.jpg",
@@ -2390,6 +2549,13 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/2026-03-04_Umut_Tohumcu.jpg/330px-2026-03-04_Umut_Tohumcu.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:2026-03-04_Umut_Tohumcu.jpg",
   "author": "Lanthan2003",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "569140": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Lassine_Sinayoko_%28cropped%29.jpg/330px-Lassine_Sinayoko_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lassine_Sinayoko_(cropped).jpg",
+  "author": "SonoGrazy",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -2406,6 +2572,13 @@
   "author": "Paté kroute",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "569663": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Mathias_Kvistgaarden_2020.jpg/330px-Mathias_Kvistgaarden_2020.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mathias_Kvistgaarden_2020.jpg",
+  "author": "3point.dk",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0"
  },
  "570160": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/H.Matriciani.jpg/330px-H.Matriciani.jpg",
@@ -2525,6 +2698,13 @@
   "author": "Timmy96",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "588426": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Sortie_des_vestiaires_%28cropped%29_%28cropped%29.jpg/330px-Sortie_des_vestiaires_%28cropped%29_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sortie_des_vestiaires_(cropped)_(cropped).jpg",
+  "author": "Happiraphael",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "591916": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/AitorParedes2022.jpg/330px-AitorParedes2022.jpg",
@@ -2813,6 +2993,13 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "628366": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Lucas_Beltran.jpg/330px-Lucas_Beltran.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lucas_Beltran.jpg",
+  "author": "Pitroipa10",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
  "628834": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Danley_Jean_Jacques_Philadelphia_Union_New_York_City_FC_Nov_23_2025-062_%28cropped%29.jpg/330px-Danley_Jean_Jacques_Philadelphia_Union_New_York_City_FC_Nov_23_2025-062_%28cropped%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Danley_Jean_Jacques_Philadelphia_Union_New_York_City_FC_Nov_23_2025-062_(cropped).jpg",
@@ -2967,6 +3154,13 @@
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
  },
+ "652275": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/RC_Lens_-_Lille_OSC_%2808-10-2023%29_17_%28cropped%29.jpg/330px-RC_Lens_-_Lille_OSC_%2808-10-2023%29_17_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_Lille_OSC_(08-10-2023)_17_(cropped).jpg",
+  "author": "Supporterhéninois",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
  "657430": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Sam%C3%BA_Costa_USMNT_v_Portugal_Mar_31_2026-54_%28cropped%29.jpg/330px-Sam%C3%BA_Costa_USMNT_v_Portugal_Mar_31_2026-54_%28cropped%29.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Sam%C3%BA_Costa_USMNT_v_Portugal_Mar_31_2026-54_(cropped).jpg",
@@ -3048,6 +3242,13 @@
   "src": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Hugo_Novoa_Training_RB_Leipzig.png",
   "page": "https://commons.wikimedia.org/wiki/File:Hugo_Novoa_Training_RB_Leipzig.png",
   "author": "Willibald11",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "668547": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Maximo_Perrone_%28cropped%29.jpg/330px-Maximo_Perrone_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Maximo_Perrone_(cropped).jpg",
+  "author": "BugWarp",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -3212,6 +3413,13 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "698164": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Freddie_Potts_%28cropped%29.jpeg/330px-Freddie_Potts_%28cropped%29.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Freddie_Potts_(cropped).jpeg",
+  "author": "Egghead06",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "698415": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Jose_Cordoba_England_v_Panama_27_June_26-185.jpg/330px-Jose_Cordoba_England_v_Panama_27_June_26-185.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Jose_Cordoba_England_v_Panama_27_June_26-185.jpg",
@@ -3317,6 +3525,18 @@
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
+ "715683": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Na%C3%ADm_Garc%C3%ADa_2021_%28cropped%29.jpg/330px-Na%C3%ADm_Garc%C3%ADa_2021_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Na%C3%ADm_Garc%C3%ADa_2021_(cropped).jpg",
+  "author": "Miguelazo84",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "crop": [
+   50,
+   10,
+   2.4
+  ]
+ },
  "716276": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Yerson_Mosquera.jpg/330px-Yerson_Mosquera.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Yerson_Mosquera.jpg",
@@ -3330,6 +3550,13 @@
   "author": "Антон Зайцев",
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "720038": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Pablo_Torre_2026.png/330px-Pablo_Torre_2026.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Pablo_Torre_2026.png",
+  "author": "Radio Marca Baleares",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0"
  },
  "724520": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Abdessamad_Ezzalzouli_Morocco_v_Norway_7_June_2026-38.jpg/330px-Abdessamad_Ezzalzouli_Morocco_v_Norway_7_June_2026-38.jpg",
@@ -3408,6 +3635,13 @@
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0"
  },
+ "743496": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Kevin_Danois_%28cropped1%29.jpg/330px-Kevin_Danois_%28cropped1%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kevin_Danois_(cropped1).jpg",
+  "author": "Christophe.focus",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "743498": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Wilson_Odobert_2022.jpg/330px-Wilson_Odobert_2022.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Wilson_Odobert_2022.jpg",
@@ -3421,6 +3655,18 @@
   "author": "Lanthan2003",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "743599": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Emersonn_220826.jpg/330px-Emersonn_220826.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Emersonn_220826.jpg",
+  "author": "COYB123",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "crop": [
+   49,
+   25,
+   2.8
+  ]
  },
  "745181": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Magassa_asse_asm_2425.png/330px-Magassa_asse_asm_2425.png",
@@ -3884,6 +4130,13 @@
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "919515": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Lens_-_Stade_Rennais_%2820-08-2023%29_56_%28cropped%29.jpg/330px-Lens_-_Stade_Rennais_%2820-08-2023%29_56_%28cropped%29.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lens_-_Stade_Rennais_(20-08-2023)_56_(cropped).jpg",
+  "author": "Supporterhéninois",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
  "922462": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Lewis_Koumas.png/330px-Lewis_Koumas.png",
   "page": "https://commons.wikimedia.org/wiki/File:Lewis_Koumas.png",
@@ -3944,6 +4197,13 @@
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Arthur-2025.jpg/330px-Arthur-2025.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Arthur-2025.jpg",
   "author": "Fuguito",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "980576": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Amine_Salama.jpg/330px-Amine_Salama.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Amine_Salama.jpg",
+  "author": "Gérald Garitan",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
  },
