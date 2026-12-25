@@ -5,7 +5,7 @@ const STEP = 10;
 const title = (s) => (s.experiment ? `${s.season}, вторые дивизионы` : `Сезон ${s.season}`);
 const MAIN = DATA.seasons.filter((s) => !s.experiment);
 const $ = (id) => document.getElementById(id);
-const state = { season: 0, limit: STEP, card: null };
+const state = { season: 0, limit: STEP, card: null, mapPos: "FW" };
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -106,8 +106,17 @@ function reset() {
 
 /* ---------- Карта кандидатов ---------- */
 function scatter() {
-  const s = season(), active = new Set(filtered().map((p) => p.tm_id));
-  $("scatter").innerHTML = scatterSvg(s.players, s.top, active);
+  const s = season(), active = new Set(filtered().map((p) => p.tm_id)), axes = MAP_AXES[state.mapPos];
+  const players = s.players.filter((p) => p.pos === state.mapPos);
+  const ages = s.players.map((p) => p.age), from = Math.min(...ages);
+  const range = Array.from({ length: Math.max(...ages) - from + 1 }, (_, i) => from + i);
+  const best = players.filter((p) => p.rank <= s.top).length;
+  document.querySelectorAll("#map-pos button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pos === state.mapPos));
+  $("map-count").textContent = `${title(s)}, ${axes.of}: ${players.length}, из них жёлтых ${best}.`;
+  $("scatter-title").innerHTML = `<b>${axes.name}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
+  $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей позиции.`;
+  $("scatter").innerHTML = scatterSvg(players, s.top, active, axes);
+  $("ages").innerHTML = ageSvg(players, s.top, active, range);
   $("tip").hidden = true;
 }
 
@@ -244,7 +253,15 @@ $("seasons").addEventListener("click", (e) => {
   leagueOptions();
   reset();
 });
+// фильтр позиции над списком переключает и карту
+$("pos").addEventListener("input", () => { if ($("pos").value) state.mapPos = $("pos").value; });
 ["q", "league", "pos"].forEach((id) => $(id).addEventListener("input", reset));
+$("map-pos").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  state.mapPos = button.dataset.pos;
+  scatter();
+});
 $("next").addEventListener("click", () => { const from = state.limit; state.limit += STEP; render(from); });
 $("all").addEventListener("click", () => { const from = state.limit; state.limit = Infinity; render(from); });
 $("collapse").addEventListener("click", () => { reset(); $("list").scrollIntoView(); });
@@ -261,9 +278,9 @@ $("spotlight").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (button) openCard(Number(button.dataset.id), DATA.seasons.indexOf(MAIN[0]));
 });
-$("scatter").addEventListener("pointerover", (e) => { if (e.target.dataset.id) showTip(e.target); });
-$("scatter").addEventListener("pointerout", () => { $("tip").hidden = true; });
-$("scatter").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id)); } });
+$("maps-row").addEventListener("pointerover", (e) => { if (e.target.dataset.id) showTip(e.target); });
+$("maps-row").addEventListener("pointerout", () => { $("tip").hidden = true; });
+$("maps-row").addEventListener("click", (e) => { if (e.target.dataset.id) { $("tip").hidden = true; openCard(Number(e.target.dataset.id)); } });
 addEventListener("scroll", () => { $("tip").hidden = true; }, { passive: true });
 $("card").addEventListener("click", (e) => {
   if (e.target === $("card") || e.target.closest("[data-close]")) $("card").close();

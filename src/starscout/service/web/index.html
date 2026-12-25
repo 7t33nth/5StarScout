@@ -66,12 +66,26 @@
 
   <section id="map" class="wrap" aria-labelledby="map-title">
     <h2 id="map-title">Карта кандидатов</h2>
-    <p>Каждая точка это игрок из выбранного списка. Правее те, кто чаще забивает и создаёт моменты.
-      Выше те, кто сильнее двигает мяч вперёд. Сравнение идёт с игроками своей позиции. Жёлтые точки это верхние 10% списка.</p>
-    <figure class="chart">
-      <div id="scatter"></div>
-      <figcaption id="scatter-note">Наведи на точку, чтобы узнать имя, нажми, чтобы открыть карточку.</figcaption>
-    </figure>
+    <p>Каждая точка это игрок из выбранного списка. У каждой позиции свои оси, потому что защитника и нападающего
+      ценят за разное. Жёлтые точки это верхние 10% всего списка, поэтому на каждой позиции их разное число.</p>
+    <div class="seasons" id="map-pos" role="group" aria-label="Позиция на карте">
+      <button type="button" data-pos="DF">Защитники</button><button type="button" data-pos="MF">Полузащитники</button>
+      <button type="button" data-pos="FW">Нападающие</button>
+    </div>
+    <p class="note" id="map-count" aria-live="polite"></p>
+    <div class="map-pair" id="maps-row">
+      <figure class="chart">
+        <figcaption id="scatter-title"></figcaption>
+        <div id="scatter"></div>
+        <figcaption id="scatter-axes"></figcaption>
+      </figure>
+      <figure class="chart">
+        <figcaption><b>Возраст и цена на Transfermarkt</b></figcaption>
+        <div id="ages"></div>
+        <figcaption>Цена на дату прогноза, диапазоном. Точки одного возраста и диапазона стоят рядом, чтобы не накладываться.</figcaption>
+      </figure>
+    </div>
+    <p class="note" id="scatter-note">Наведи на точку, чтобы узнать имя, нажми, чтобы открыть карточку.</p>
   </section>
 
   <section id="trust" class="band" aria-labelledby="trust-title">

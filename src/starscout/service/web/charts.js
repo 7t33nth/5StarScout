@@ -61,22 +61,63 @@ function heatSvg(cells) {
 }
 
 const mean = (stats, keys) => keys.reduce((sum, k) => sum + stats[k], 0) / keys.length;
-const ATTACK = ["goals", "npxg", "assists", "xag", "key_passes", "sca"];
-const PROGRESS = ["prog_passes", "prog_carries", "take_ons_won", "touches"];
+/* Оси карты кандидатов: у каждой позиции свои. Значение на оси это среднее перцентилей из списка. */
+const DEFENCE = { title: "Оборона", text: "отборы, перехваты и блоки, возвраты мяча, верховые", keys: ["tackles", "int_blocks", "recoveries", "aerials_won"] };
+const PROGRESS = { title: "Продвижение мяча", text: "пасы вперёд, ведения вперёд, обводки, касания", keys: ["prog_passes", "prog_carries", "take_ons_won", "touches"] };
+const CREATE = { title: "Создание моментов", text: "ассисты, xAG, ключевые пасы, действия до удара", keys: ["assists", "xag", "key_passes", "sca"] };
+const SCORING = { title: "Голевая угроза", text: "голы и npxG", keys: ["goals", "npxg"] };
+const MAP_AXES = {
+  DF: { name: "Защитники", of: "защитников", x: DEFENCE, y: PROGRESS },
+  MF: { name: "Полузащитники", of: "полузащитников", x: PROGRESS, y: CREATE },
+  FW: { name: "Нападающие", of: "нападающих", x: SCORING, y: CREATE },
+};
 
-/* Карта кандидатов: по горизонтали атака, по вертикали продвижение мяча. */
-function scatterSvg(players, top, active) {
-  const W = 720, H = 440, pad = 36;
+const dotAttrs = (p, top, active) =>
+  `class="${[p.rank <= top ? "best" : "", active.has(p.tm_id) ? "" : "faded"].join(" ")}" data-id="${p.tm_id}" style="--i:${p.rank % 60}"`;
+
+/* Карта позиции: players уже только этой позиции. */
+function scatterSvg(players, top, active, axes) {
+  const W = 480, H = 440, pad = 36;
   const x = (v) => f1(pad + v / 100 * (W - 2 * pad));
   const y = (v) => f1(H - pad - v / 100 * (H - 2 * pad));
-  const dots = players.map((p) => {
-    const cls = [p.rank <= top ? "best" : "", active.has(p.tm_id) ? "" : "faded"].join(" ");
-    return `<circle class="${cls}" data-id="${p.tm_id}" cx="${x(mean(p.stats, ATTACK))}" cy="${y(mean(p.stats, PROGRESS))}" r="${p.rank <= top ? 7 : 5}" style="--i:${p.rank % 60}"/>`;
-  }).join("");
-  return `<svg class="scatter" viewBox="0 0 ${W} ${H}" role="img" aria-label="Карта кандидатов: атакующие показатели и продвижение мяча">
+  const dots = players.map((p) =>
+    `<circle ${dotAttrs(p, top, active)} cx="${x(mean(p.stats, axes.x.keys))}" cy="${y(mean(p.stats, axes.y.keys))}" r="${p.rank <= top ? 7 : 5}"/>`).join("");
+  return `<svg class="scatter" viewBox="0 0 ${W} ${H}" role="img" aria-label="${axes.name}: ${axes.x.title} и ${axes.y.title}">
     <path class="axis" d="M${pad} ${pad}V${H - pad}H${W - pad}"/><path class="mid" d="M${x(50)} ${pad}V${H - pad}M${pad} ${y(50)}H${W - pad}"/>
-    <text x="${W - pad}" y="${H - 10}" text-anchor="end">Забивает и создаёт моменты →</text>
-    <text transform="translate(16 ${pad}) rotate(-90)" text-anchor="end">Двигает мяч вперёд →</text>
+    <text x="${W - pad}" y="${H - 10}" text-anchor="end">${axes.x.title} →</text>
+    <text transform="translate(20 ${pad}) rotate(-90)" text-anchor="end">${axes.y.title} →</text>
+    <text class="soft" x="${x(50)}" y="${pad - 8}" text-anchor="middle">50</text><text class="soft" x="${W - pad + 6}" y="${y(50) + 5}">50</text>
+    ${dots}</svg>`;
+}
+
+/* Возраст и цена. Точной цены на сайте нет, поэтому точки лежат клетками: возраст на диапазон. */
+const PRICE_BANDS = ["€0,5–1 млн", "€1–2 млн", "€2–5 млн", "€5–10 млн"];
+
+function ageSvg(players, top, active, ages) {
+  const W = 480, H = 440, left = 78, bottom = 56, cellW = (W - left - 6) / ages.length, cellH = (H - bottom - 8) / PRICE_BANDS.length;
+  const cells = new Map();
+  for (const p of [...players].sort((a, b) => a.rank - b.rank)) {
+    const key = `${p.age}|${p.price_band}`;
+    cells.set(key, [...(cells.get(key) || []), p]);
+  }
+  // размер точки такой, чтобы поместилась самая полная клетка
+  const most = Math.max(1, ...[...cells.values()].map((c) => c.length));
+  let step = 14;
+  while (Math.floor((cellW - 6) / step) * Math.floor((cellH - 6) / step) < most) step -= 0.5;
+  const cols = Math.floor((cellW - 6) / step);
+  const dots = [...cells].map(([key, list]) => {
+    const [age, band] = key.split("|"), col = ages.indexOf(Number(age)), row = PRICE_BANDS.indexOf(band);
+    if (col < 0 || row < 0) return "";
+    const wide = Math.min(cols, list.length), x0 = left + col * cellW + (cellW - wide * step) / 2, y0 = H - bottom - (row + 0.5) * cellH + Math.ceil(list.length / cols) * step / 2;  // клетка по центру
+    return list.map((p, i) =>
+      `<circle ${dotAttrs(p, top, active)} cx="${f1(x0 + (i % cols + 0.5) * step)}" cy="${f1(y0 - (Math.floor(i / cols) + 0.5) * step)}" r="${f1(step * 0.43)}"/>`).join("");
+  }).join("");
+  const rows = PRICE_BANDS.map((band, i) => `<path class="mid" d="M${left} ${f1(H - bottom - (i + 1) * cellH)}H${W - 6}"/>
+    <text x="${left - 8}" y="${f1(H - bottom - (i + 0.5) * cellH + 5)}" text-anchor="end">${band.replace(" млн", "")}</text>`).join("");
+  const labels = ages.map((age, i) => `<text x="${f1(left + (i + 0.5) * cellW)}" y="${H - bottom + 20}" text-anchor="middle">${age}</text>`).join("");
+  return `<svg class="scatter ages" viewBox="0 0 ${W} ${H}" role="img" aria-label="Возраст и цена кандидатов">
+    <path class="axis" d="M${left} 8V${H - bottom}H${W - 6}"/>${rows}${labels}
+    <text x="${W - 6}" y="${H - 10}" text-anchor="end">Возраст, лет →</text><text x="${left - 8}" y="${H - bottom + 20}" text-anchor="end">млн €</text>
     ${dots}</svg>`;
 }
 
