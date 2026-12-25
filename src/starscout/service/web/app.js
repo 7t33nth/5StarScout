@@ -581,7 +581,7 @@ function how() {
     method: h.method === "name_club" ? "по имени и клубу" : "по похожему имени и клубу",
     features: h.features, train_rows: count(h.train_rows),
     train_seasons: `с ${label(h.train_seasons[0])} по ${label(h.train_seasons[1])}`,
-    final, score: num(h.score, 3), start: num(h.start), made: day(entry.made_on), check: day(entry.check_date),
+    final, score: num(h.score, 3), start: num(h.start), sum: num(Number(h.score) - h.start), made: day(entry.made_on), check: day(entry.check_date),
     clipped: num(h.clipped, 0), age: `${h.age} ${years(h.age)}`, mean_age: num(h.mean_age, 1), age_part: `+${num(h.age_part)}`,
     second: num(h.second, 3), air: num(h.air, 1), air_mean: num(h.air_mean, 1),
   };
