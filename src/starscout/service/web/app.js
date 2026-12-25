@@ -5,7 +5,7 @@ const STEP = 10;
 const title = (s) => (s.past ? `Экзамен ${s.season}` : s.experiment ? `${s.season}, вторые дивизионы` : `Сезон ${s.season}`);
 const MAIN = DATA.seasons.filter((s) => !s.experiment);
 const $ = (id) => document.getElementById(id);
-const state = { season: 0, limit: STEP, card: null, mapPos: "FW", mapRole: "", past: null };
+const state = { season: 0, limit: STEP, card: null, mapPos: "FW", mapRole: "", past: null, lastPast: 0 };
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -54,17 +54,13 @@ function shotSummary(shots) {
 }
 
 /* ---------- Список ---------- */
-/* Кнопки сезона стоят над списком и над картой, состояние у них общее.
+/* Сезон над списком и сезон на карте это одно и то же состояние.
    Экзамен есть только у карты: это не список прогнозов. */
+const seasonName = (s) => title(s) + (s.experiment ? " (эксперимент)" : "");
+
 function seasonButtons() {
-  const button = (attr, text, pressed) => `<button type="button" ${attr} aria-pressed="${pressed}">${esc(text)}</button>`;
-  const forecasts = (current) => DATA.seasons.map((s, i) =>
-    button(`data-i="${i}"`, title(s) + (s.experiment ? " (эксперимент)" : ""), current && i === state.season)).join("");
-  $("seasons").innerHTML = forecasts(true);
-  // на карте две подписанные группы, чтобы экзамен не приняли за прогноз
-  const group = (name, buttons) => `<div class="group" role="group" aria-label="${name}"><b>${name}</b><div class="seasons">${buttons}</div></div>`;
-  $("map-seasons").innerHTML = group("Прогнозы: ответ ещё неизвестен", forecasts(state.past === null))
-    + group("Экзамен: ответ уже известен", DATA.past.map((s, i) => button(`data-past="${i}"`, title(s), i === state.past)).join(""));
+  $("seasons").innerHTML = DATA.seasons.map((s, i) =>
+    `<button type="button" data-i="${i}" aria-pressed="${i === state.season}">${esc(seasonName(s))}</button>`).join("");
 }
 
 const matches = () => {
@@ -122,40 +118,70 @@ function tally(picked, start = "Модель выбрала из них") {
   return `${start} ${picked.length}: подорожали вдвое ${n("double")}, подорожали меньше чем вдвое или не изменились в цене ${n("up")}, подешевели ${n("down")}.`;
 }
 
-/* Для экзамена вместо жёлтых и красной точки своя легенда и крупное предупреждение. */
-function pastNotes(s) {
-  $("intro-forecast").hidden = $("why-yellow").hidden = Boolean(s.past);
-  $("map").classList.toggle("is-past", Boolean(s.past));
-  $("map-title").textContent = s.past ? `${title(s)}: ответ уже известен` : "Карта кандидатов";
-  $("past-note").hidden = !s.past;
+/* Значок легенды рисуется теми же стилями, что и точки на графике. */
+const keyIcon = (shape) => `<svg class="scatter key" viewBox="0 0 20 20" aria-hidden="true">${shape}</svg>`;
+const keyDot = (cls) => keyIcon(`<circle class="${cls}" cx="10" cy="10" r="7"/>`);
+const keyMark = (kind, cls = "") => keyIcon(outcomeMark(kind, 10, 10, 6.5, `class="mark out-${kind}${cls}"`));
+const keyMid = keyIcon('<path class="mid" d="M0 10H20"/>');
+
+/* Легенда под графиками: значок и пара слов. У экзамена свои значки. */
+function legend(s, hasFirst) {
+  const items = s.past
+    ? [...Object.entries(OUTCOMES).filter(([kind]) => kind !== "none" || s.players.some((p) => p.outcome === "none"))
+        .map(([kind, text]) => [keyMark(kind), text]),
+      [keyMark("up", " picked"), "жирная обводка: модель выбрала игрока в верхние 10%"]]
+    : [[keyDot("best"), "игрок в верхних 10% списка"],
+      ...(hasFirst ? [[keyDot("first"), "первое место: лучший кандидат на рост цены по мнению модели"]] : []),
+      [keyDot(""), "остальные игроки"]];
+  items.push([keyMid, "пунктир: середина среди игроков своей роли"]);
+  $("map-legend").innerHTML = items.map(([icon, text]) => `<li>${icon}${text}</li>`).join("");
+}
+
+/* Переключатель режима, заголовок и короткая фраза: экзамен не должен сойти за прогноз. */
+function mapMode(s) {
+  const past = Boolean(s.past);
+  document.querySelectorAll("#map-mode button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.mode === "past") === past));
+  $("map").classList.toggle("is-past", past);
+  $("why-yellow").hidden = past;
+  $("map-title").textContent = past ? `${title(s)}: ответ уже известен` : "Карта кандидатов";
+  $("map-lead").textContent = past
+    ? "Это не прогноз: что стало с этими игроками, уже известно."
+    : "Каждая точка это игрок: наведи или нажми на неё.";
+  $("map-season").innerHTML = (past ? DATA.past : DATA.seasons).map((x, i) =>
+    `<option value="${i}">${esc(past ? x.season : seasonName(x))}</option>`).join("");
+  $("map-season").value = past ? state.past : state.season;
+}
+
+/* Что за числа на осях, а у экзамена ещё и общий итог сезона отдельным абзацем. */
+function mapAbout(s, axes) {
+  $("map-about").textContent = `Первый график: вправо ${axes.x.text}; вверх ${axes.y.text} (средние перцентили). `
+    + "Второй: возраст и цена на дату прогноза, диапазоном.";
+  $("map-result").hidden = !s.past;
   if (!s.past) return;
   const lost = s.players.filter((p) => p.outcome === "none").length;
-  $("past-summary").textContent = `Прогноз на ${day(s.cutoff)}, итог известен на ${day(s.check_date)}. ${tally(s.players.filter((p) => p.picked), "Во всём сезоне модель выбрала")}`
-    + (lost ? ` У ${lost} кандидатов нет цены через два года: они показаны пустым кружком и в экзаменационный список не входили.` : "");
-  const icon = (kind, cls = "") => `<svg class="scatter key" viewBox="0 0 20 20" aria-hidden="true">${outcomeMark(kind, 10, 10, 6.5, `class="mark out-${kind}${cls}"`)}</svg>`;
-  $("past-legend").innerHTML = Object.entries(OUTCOMES).filter(([kind]) => kind !== "none" || lost)
-    .map(([kind, text]) => `<li>${icon(kind)}${text}</li>`).join("")
-    + `<li>${icon("up", " picked")}жирная обводка: модель выбрала игрока в верхние 10%</li>`;
+  $("map-result").textContent = `Прогноз на ${day(s.cutoff)}, итог на ${day(s.check_date)}. ${tally(s.players.filter((p) => p.picked), "Во всём сезоне модель выбрала")}`
+    + (lost ? ` У ${lost} кандидатов нет цены через два года, в экзаменационный список они не входили.` : "");
 }
+
 function scatter() {
   const s = onMap(), active = new Set(s.players.filter(matches()).map((p) => p.tm_id)), roles = ROLES[state.mapPos];
   const role = roles[state.mapRole], axes = { ...MAP_AXES[state.mapPos], ...(role?.x && { x: role.x, y: role.y }) };
   const players = s.players.filter((p) => p.pos === state.mapPos && (!state.mapRole || p.role === state.mapRole));
   const ages = s.players.map((p) => p.age), from = Math.min(...ages);
   const range = Array.from({ length: Math.max(...ages) - from + 1 }, (_, i) => from + i);
-  const best = players.filter((p) => p.rank <= s.top && p.rank > 1).length, first = players.find((p) => p.rank === 1);
-  const who = role ? role.peers : axes.of;
+  const first = players.find((p) => p.rank === 1);
   const unknown = s.players.filter((p) => p.pos === state.mapPos && !p.role).length;
-  document.querySelectorAll("#map-pos button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.pos === state.mapPos));
-  $("map-role").innerHTML = [["", { name: "Все" }], ...Object.entries(roles)].map(([key, r]) =>
-    `<button type="button" data-role="${key}" aria-pressed="${key === state.mapRole}">${r.name}</button>`).join("");
-  $("map-count").textContent = (s.past ? `${title(s)}, ${who}: ${players.length}. ${tally(players.filter((p) => p.picked))}`
-    : `${title(s)}, ${who}: ${players.length}, из них жёлтых ${best}${first ? " и красная точка" : ""}.`)
-    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "") + (s.experiment ? " Это эксперимент, точность не заявляется." : "");
-  pastNotes(s);
+  mapMode(s);
+  $("map-pos").value = state.mapPos;
+  $("map-role").innerHTML = [["", { name: "Все роли" }], ...Object.entries(roles)].map(([key, r]) =>
+    `<option value="${key}">${r.name}</option>`).join("");
+  $("map-role").value = state.mapRole;
+  $("map-count").textContent = `Игроков: ${players.length}.`
+    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "") + (s.experiment ? " Эксперимент, точность не заявляется." : "");
+  legend(s, !s.past && Boolean(first));
+  mapAbout(s, axes);
   const heading = role ? role.title || `${role.name} ${axes.name.toLowerCase()}` : axes.name;
   $("scatter-title").innerHTML = `<b>${heading}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
-  $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей роли.`;
   $("scatter").innerHTML = scatterSvg(players, s.top, active, axes);
   $("ages").innerHTML = ageSvg(players, s.top, active, range);
   unlink();
@@ -323,13 +349,12 @@ function leagueOptions() {
 }
 
 /* ---------- События ---------- */
-function pickSeason(e) {
-  const button = e.target.closest("button");
-  if (!button) return;
-  const bar = e.currentTarget, before = bar.getBoundingClientRect().top;
-  const { i, past } = button.dataset;
-  state.past = past === undefined ? null : Number(past);
-  if (i !== undefined) state.season = Number(i);
+/* bar остаётся на своём месте, даже если список выше стал короче или длиннее. */
+function showSeason(bar, i, past) {
+  const before = bar.getBoundingClientRect().top;
+  state.past = past;
+  if (i !== undefined) state.season = i;
+  if (past !== null) state.lastPast = past;
   // на карте сразу показываем позицию первого места
   state.mapPos = onMap().players[0].pos;
   state.mapRole = "";
@@ -340,25 +365,36 @@ function pickSeason(e) {
     leagueOptions();
     reset();
   }
-  // список выше мог стать короче или длиннее: нажатая кнопка остаётся на своём месте
   scrollBy({ top: bar.getBoundingClientRect().top - before, behavior: "instant" });
-  bar.querySelector(past === undefined ? `[data-i="${i}"]` : `[data-past="${past}"]`).focus({ preventScroll: true });
 }
-["seasons", "map-seasons"].forEach((id) => $(id).addEventListener("click", pickSeason));
+
+$("seasons").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  const i = Number(button.dataset.i);
+  showSeason(e.currentTarget, i, null);
+  e.currentTarget.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true });
+});
+$("map-mode").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (!button || (button.dataset.mode === "past") === (state.past !== null)) return;
+  showSeason(e.currentTarget, undefined, button.dataset.mode === "past" ? state.lastPast : null);
+});
+$("map-season").addEventListener("change", (e) => {
+  const value = Number(e.target.value);
+  if (state.past === null) showSeason(e.target, value, null);
+  else showSeason(e.target, undefined, value);
+});
 // фильтр позиции над списком переключает и карту
 $("pos").addEventListener("input", () => { if ($("pos").value) { state.mapPos = $("pos").value; state.mapRole = ""; } });
 ["q", "league", "pos"].forEach((id) => $(id).addEventListener("input", reset));
-$("map-pos").addEventListener("click", (e) => {
-  const button = e.target.closest("button");
-  if (!button) return;
-  state.mapPos = button.dataset.pos;
+$("map-pos").addEventListener("change", (e) => {
+  state.mapPos = e.target.value;
   state.mapRole = "";
   scatter();
 });
-$("map-role").addEventListener("click", (e) => {
-  const button = e.target.closest("button");
-  if (!button) return;
-  state.mapRole = button.dataset.role;
+$("map-role").addEventListener("change", (e) => {
+  state.mapRole = e.target.value;
   scatter();
 });
 $("next").addEventListener("click", () => { const from = state.limit; state.limit += STEP; render(from); });

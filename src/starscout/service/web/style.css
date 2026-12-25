@@ -128,7 +128,6 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .scatter circle.first.faded{fill-opacity:.15}
 .scatter circle.hot,.chart.in .scatter circle.hot{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none;animation:none}
 .scatter text.name{font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none}
-#map-pos{margin-top:8px}
 /* итоги экзамена: цвет и форма; выбор модели это жирная обводка */
 .scatter .mark{stroke:var(--panel);stroke-width:1;cursor:pointer}
 .scatter .mark.out-double{fill:#0f8a4a;fill-opacity:.85}
@@ -137,19 +136,23 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .scatter .mark.out-none{fill:none;stroke:var(--muted);stroke-width:1.5;pointer-events:all}
 .scatter .mark.picked{stroke:var(--ink);stroke-width:2.5;fill-opacity:1}
 .scatter .mark.faded{fill-opacity:.07;stroke-opacity:0;pointer-events:none}
-.outcome-keys{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.9rem;max-width:none}
-.outcome-keys li{display:flex;align-items:center;gap:6px}
 .scatter.key{width:20px;height:20px;flex:none}
-.season-groups{display:flex;flex-wrap:wrap;gap:14px 28px;margin:20px 0 6px}
-.season-groups .group{border:2px solid var(--line);border-radius:14px;padding:8px 12px 12px}
-.season-groups .group + .group{border:3px double var(--ink)}
-.season-groups .seasons{margin-top:6px}
+/* крупный переключатель «Прогнозы / Экзамен» */
+.mode{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:6px 0 14px;background:var(--panel);border:1px solid var(--simple);border-radius:16px;max-width:100%}
+.mode button{background:transparent;border:3px solid transparent;border-radius:12px;padding:8px 22px;line-height:1.3}
+.mode button b{display:block;font-size:1.15rem}
+.mode button span{font-size:.85rem}
+.mode button[aria-pressed="true"]{background:var(--turf);color:#fff}
+.mode button[data-mode="past"][aria-pressed="true"]{background:var(--ink);color:var(--page);border:3px double var(--page)}
+#map .filters{max-width:640px}
+/* легенда под графиками */
+.scatter.key .mid{stroke:var(--muted);stroke-width:2}
+.map-legend{list-style:none;padding:0;margin:14px 0 6px;display:grid;gap:6px;max-width:none}
+.map-legend li{display:flex;align-items:center;gap:10px;max-width:none}
 /* режим экзамена: двойная рамка и подпись на каждом графике */
 .is-past .map-pair .chart{border:4px double var(--ink)}
 .is-past .map-pair .chart::before{content:"ЭКЗАМЕН, ОТВЕТ ИЗВЕСТЕН";align-self:flex-start;background:var(--ink);color:var(--page);font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:6px;margin-bottom:8px}
 .badge{background:#fff;color:#0b3d27;font-weight:700;border-radius:6px;padding:2px 10px}
-.roles{margin-top:8px}
-.roles.seasons button{padding:4px 14px;font-size:.9rem}
 .map-pair figcaption b{color:var(--ink)}
 .chart.in .scatter circle{animation:pop .5s var(--ease) both;animation-delay:calc(var(--i) * 9ms)}
 @keyframes pop{from{r:0}}

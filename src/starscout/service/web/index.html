@@ -66,37 +66,33 @@
 
   <section id="map" class="wrap" aria-labelledby="map-title">
     <h2 id="map-title">Карта кандидатов</h2>
-    <p>Каждая точка это игрок из выбранного сезона. У каждой позиции свои оси, потому что защитника и нападающего
-      ценят за разное. Наведи на точку, и тот же игрок подсветится на обоих графиках.</p>
-    <p id="intro-forecast">Жёлтые точки это верхние 10% всего списка, поэтому на каждой позиции их разное число.
-      Красная точка это первое место списка.</p>
-    <div class="season-groups" id="map-seasons"></div>
-    <div class="seasons" id="map-pos" role="group" aria-label="Позиция на карте">
-      <button type="button" data-pos="DF">Защитники</button><button type="button" data-pos="MF">Полузащитники</button>
-      <button type="button" data-pos="FW">Нападающие</button>
+    <p id="map-lead"></p>
+    <div class="mode" id="map-mode" role="group" aria-label="Что показать на карте">
+      <button type="button" data-mode="forecast"><b>Прогнозы</b><span>ответ ещё неизвестен</span></button>
+      <button type="button" data-mode="past"><b>Экзамен</b><span>ответ уже известен</span></button>
     </div>
-    <div class="seasons roles" id="map-role" role="group" aria-label="Роль на поле"></div>
-    <div class="experiment" id="past-note" hidden>
-      <p><strong>Это уже сбывшиеся результаты экзамена, а не прогноз.</strong> <span id="past-summary"></span></p>
-      <ul class="outcome-keys" id="past-legend"></ul>
+    <div class="filters">
+      <label>Сезон <select id="map-season"></select></label>
+      <label>Позиция <select id="map-pos"><option value="DF">Защитники</option><option value="MF">Полузащитники</option><option value="FW">Нападающие</option></select></label>
+      <label>Роль на поле <select id="map-role"></select></label>
     </div>
     <p class="note" id="map-count" aria-live="polite"></p>
     <div class="map-pair" id="maps-row">
       <figure class="chart">
         <figcaption id="scatter-title"></figcaption>
         <div id="scatter"></div>
-        <figcaption id="scatter-axes"></figcaption>
       </figure>
       <figure class="chart">
         <figcaption><b>Возраст и цена на Transfermarkt</b></figcaption>
         <div id="ages"></div>
-        <figcaption>Цена на дату прогноза, диапазоном. Точки одного возраста и диапазона стоят рядом, чтобы не накладываться.</figcaption>
       </figure>
     </div>
-    <p class="note" id="scatter-note">Нажми на точку, чтобы открыть карточку игрока.</p>
+    <ul class="map-legend" id="map-legend"></ul>
+    <p id="map-result" hidden></p>
+    <p class="note" id="map-about"></p>
     <div class="why" id="why-yellow">
       <h3>Почему жёлтые не всегда лучшие?</h3>
-      <p>График слева показывает, как игрок играет сейчас, а модель ищет, у кого сильнее вырастет цена. Сильнее всего
+      <p>Первый график показывает, как игрок играет сейчас, а модель ищет, у кого сильнее вырастет цена. Сильнее всего
         на её прогноз влияют цена, возраст и минуты на поле, остальная статистика его уточняет. В списке 2025/26
         игроки не старше 21 года это 21% списка, но 17 из 26 жёлтых точек.</p>
       <p>Связь у модели умеренная (0,32 на экзамене), поэтому часть жёлтых окажется ошибкой.</p>
