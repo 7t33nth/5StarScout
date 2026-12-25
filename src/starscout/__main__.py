@@ -3,7 +3,9 @@ import argparse
 
 from .analytics.bridge import bridge_report
 from .config import PROCESSED, ROOT
+from .data.photos import run as load_photos
 from .data.pitchapi import run as load_pitchapi
+from .data.pitchapi_maps import run as load_maps
 from .dataset import build_full
 from .evaluation.analysis import analysis_report
 from .evaluation.exam import load_exam_data, run_exam
@@ -18,7 +20,7 @@ from .service.second import in_main_list, predict_second, second_table
 from .service.update import update
 
 COMMANDS = ["dataset", "backtest", "quality", "pitchapi", "analyze", "exam", "site", "update", "bridge", "forecast",
-            "transfers", "forecast-second"]
+            "transfers", "forecast-second", "maps", "photos"]
 
 
 def main() -> None:
@@ -34,6 +36,10 @@ def main() -> None:
         print(f"Не найдено на Transfermarkt: {len(missing)}, список: data/processed/unmatched.csv")
     elif command == "pitchapi":
         load_pitchapi()
+    elif command == "maps":
+        load_maps()
+    elif command == "photos":
+        load_photos()
     elif command == "analyze":
         out = ROOT / "reports" / "model_analysis.md"
         out.parent.mkdir(exist_ok=True)
