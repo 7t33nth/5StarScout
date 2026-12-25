@@ -82,6 +82,15 @@ button:disabled{cursor:default;opacity:.4}
 .seasons{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .seasons button{background:var(--panel);border:2px solid var(--turf);border-radius:999px;padding:8px 20px;font-weight:500}
 .seasons button[aria-pressed="true"]{background:var(--turf);color:#fff}
+/* заголовок слева, три крупных числа справа */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px 28px;align-items:end}
+.summary{margin-bottom:14px}
+.summary p{margin:0 0 6px;color:var(--muted);font-size:.9rem}
+.summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.summary dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;border-top:4px solid var(--yellow);padding-top:6px}
+.summary dt{font-size:.85rem;line-height:1.3;color:var(--muted)}
+.summary dd{margin:0;font:800 3rem/1 var(--display);font-variant-numeric:tabular-nums}
+@media (max-width:860px){.head{grid-template-columns:minmax(0,1fr)}}
 .experiment{border:2px dashed var(--ink);border-radius:8px;padding:2px 18px;margin:12px 0 18px}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
 .filters label{display:flex;flex-direction:column;font-size:.875rem;color:var(--muted);gap:2px}
@@ -174,7 +183,8 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .bar.full i{background:var(--g-defend)}
 .bar.simple i{background:var(--g-create)}
 .in .bar i{width:var(--w)}
-.outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.outcomes{display:flex;flex-wrap:wrap;gap:14px}
+.outcomes>*{flex:1 1 290px}
 .outcomes .bar{grid-template-columns:104px minmax(0,1fr) 46px;gap:8px;font-size:.8rem}
 .outcomes figcaption{font-weight:700;color:var(--ink);line-height:1.35}
 .why{border-left:6px solid var(--yellow);padding:2px 0 2px 18px;margin:24px 0}
@@ -188,7 +198,22 @@ summary{cursor:pointer;color:var(--blue)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:520px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:.9rem}
 .exam .full{font-weight:700}
-.weak li{margin-bottom:6px}
+/* слабые места: карточки по темам; нечётная последняя занимает весь ряд */
+.weak-group{font:800 1.3rem var(--display);margin:22px 0 8px}
+.weak{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.weak article{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.weak article:last-child:nth-child(odd){grid-column:1/-1}
+.weak h5{font-size:1.05rem;font-weight:700;line-height:1.3;margin:0 0 4px}
+.weak p{margin:0;font-size:.95rem;max-width:none}
+/* под картой: колонки в ряд с графиками, у экзамена справа таблица итога */
+.under-map{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"legend about";gap:0 14px;align-items:start}
+.is-past .under-map{grid-template-areas:"legend result" "about result";grid-template-rows:auto 1fr}
+.under-map .map-legend{grid-area:legend}
+.under-map .map-about{grid-area:about}
+#map-result{grid-area:result}
+#why-yellow{columns:2 340px;column-gap:32px}
+#why-yellow h3{column-span:all}
+#why-yellow p{margin-top:0;max-width:none}
 
 .timeline .span{stroke:var(--line);stroke-width:8;stroke-linecap:round}
 .timeline .done{stroke:var(--g-defend);stroke-width:8;stroke-linecap:round;stroke-dasharray:720;stroke-dashoffset:720;transition:stroke-dashoffset 1.2s var(--ease)}
@@ -197,7 +222,8 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:
 .timeline .check{fill:var(--yellow);stroke:var(--ink)}
 .timeline .today{stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
 .timeline .soft{fill:var(--muted)}
-.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.entries{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.entries>*{flex:1 1 280px}
 .entry{border-top:6px solid var(--yellow);background:var(--panel);border-radius:0 0 12px 12px;padding:14px 18px}
 .entry b{font:800 1.6rem var(--display)}
 .entry p{margin:6px 0}
@@ -211,8 +237,8 @@ code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .steps li::before{content:counter(step);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--yellow);color:#11241b;font:800 1.6rem var(--display);position:relative}
 .steps b{display:block;margin:12px 0 4px;line-height:1.3}
 .steps span{display:block;color:var(--muted);font-size:.95rem}
-.glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:80px}
-.glossary article{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.glossary{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:80px}
+.glossary article{flex:0 0 calc(25% - 10.5px);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .glossary svg{display:block;width:100%;height:auto;background:var(--turf);padding:8px}
 .glossary h4{margin:12px 16px 4px;font:800 1.45rem/1.1 var(--display)}
 .glossary p{margin:0 16px 16px;font-size:.9rem;color:var(--muted)}
@@ -277,13 +303,18 @@ dialog::backdrop{background:rgb(5 26 17/.7)}
 .score i{display:block;height:8px;border-radius:4px;background:var(--g-defend)}
 .score b{font-size:.9rem;text-align:right}
 
+@media (max-width:1000px){.glossary article{flex-basis:calc(33.333% - 9.4px)}}
 @media (max-width:860px){
+  .glossary article{flex-basis:calc(50% - 7px)}
+  .under-map,.is-past .under-map{grid-template-columns:minmax(0,1fr);grid-template-areas:"legend" "result" "about";grid-template-rows:none}
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:28px}
   .steps{grid-template-columns:1fr 1fr}
   .steps::before{display:none}
   .map-pair{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
+  .glossary article{flex-basis:100%}
+  .weak{grid-template-columns:1fr}
   .filters{grid-template-columns:1fr 1fr}
   .filters label:first-child{grid-column:1/-1}
   .players button{grid-template-columns:44px 48px minmax(0,1fr);gap:4px 10px;padding:10px 10px 10px 6px}

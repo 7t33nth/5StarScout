@@ -52,6 +52,22 @@ function shotSummary(shots) {
     <span><i class="dot"></i>${shots.length} ${plural(shots.length, "удар", "удара", "ударов")}</span>`;
 }
 
+/* Три крупных числа справа от заголовка. */
+function summary(id, caption, items) {
+  $(id).innerHTML = `<p>${esc(caption)}</p><dl>${items.map(([value, label]) =>
+    `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+}
+
+/* Сводка карты говорит о тех игроках, что сейчас на графиках. */
+function mapSummary(s, players, heading) {
+  const picked = players.filter((p) => p.picked), n = (kind) => picked.filter((p) => p.outcome === kind).length;
+  const items = s.past
+    ? [[picked.length, "выбрала модель"], [n("double"), "из них подорожали вдвое или больше"], [n("down"), "из них подешевели"]]
+    : [[players.length, "игроков на карте"], [players.filter((p) => p.rank <= s.top).length, "из них в верхних 10%"],
+      [players.length ? Math.min(...players.map((p) => p.rank)) : "нет", "лучшее место в общем списке"]];
+  summary("map-summary", `${title(s)}: ${heading.toLowerCase()}`, items);
+}
+
 /* ---------- Список ---------- */
 /* Сезон над списком и сезон на карте это одно и то же состояние.
    Экзамен есть только у карты: это не список прогнозов. */
@@ -84,6 +100,8 @@ function render(from = 0) {
   const shown = found.slice(0, state.limit);
   $("season-note").textContent = `Прогноз на ${day(s.cutoff)}, записан ${day(s.made_on)}. Жёлтым отмечены верхние 10% списка, их ${s.top}.`;
   $("experiment").hidden = !s.experiment;
+  summary("list-summary", title(s), [[s.players.length, plural(s.players.length, "кандидат", "кандидата", "кандидатов")],
+    [s.top, "в верхних 10%"], [s.check_date.slice(0, 4), "год проверки"]]);
   $("count").textContent = found.length ? `Показано ${shown.length} из ${found.length}` : "Никого не нашлось. Убери один из фильтров.";
   $("rows").innerHTML = shown.map((p, i) => rowHtml(p, s.top, i >= from ? Math.min(i - from, 12) : -1)).join("");
   const rest = found.length - shown.length;
@@ -172,17 +190,19 @@ function scatter() {
   const ages = s.players.map((p) => p.age), from = Math.min(...ages);
   const range = Array.from({ length: Math.max(...ages) - from + 1 }, (_, i) => from + i);
   const first = players.find((p) => p.rank === 1);
+  const who = role ? role.peers : axes.of;
   const unknown = s.players.filter((p) => p.pos === state.mapPos && !p.role).length;
   mapMode(s);
   $("map-pos").value = state.mapPos;
   $("map-role").innerHTML = [["", { name: "Все роли" }], ...Object.entries(roles)].map(([key, r]) =>
     `<option value="${key}">${r.name}</option>`).join("");
   $("map-role").value = state.mapRole;
-  $("map-count").textContent = `Игроков: ${players.length}.`
-    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "") + (s.experiment ? " Эксперимент, точность не заявляется." : "");
+  $("map-count").textContent = [!role && unknown ? `Без точной роли: ${unknown}.` : "",
+    s.experiment ? "Эксперимент, точность не заявляется." : ""].filter(Boolean).join(" ");
   legend(s, !s.past && Boolean(first));
   mapAbout(s, axes);
   const heading = role ? role.title || `${role.name} ${axes.name.toLowerCase()}` : axes.name;
+  mapSummary(s, players, heading);
   $("scatter-title").innerHTML = `<b>${heading}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
   $("scatter").innerHTML = scatterSvg(players, s.top, active, axes);
   $("ages").innerHTML = ageSvg(players, s.top, active, range);
@@ -319,10 +339,10 @@ function journal() {
 /* Кандидаты без точной роли: называем поимённо, если их немного. */
 function noRole() {
   const lists = [...DATA.seasons, ...DATA.past].map((s) => [s, s.players.filter((p) => !p.role)]).filter(([, found]) => found.length);
-  $("no-role").hidden = !lists.length;
-  $("no-role").textContent = "У части кандидатов в профиле Transfermarkt нет точной роли. " + lists.map(([s, found]) =>
+  if (!lists.length) return $("no-role").remove();
+  $("no-role").querySelector("p").textContent = "У части кандидатов в профиле Transfermarkt нет точной роли. " + lists.map(([s, found]) =>
     `${title(s)}: ${found.length > 5 ? found.length : found.map((p) => `${p.name} (${p.club})`).join(", ")}`).join(". ")
-    + ". В остальных списках таких нет. На карте они видны только во вкладке «Все», а их перцентили посчитаны среди всей позиции.";
+    + ". В остальных списках таких нет. На карте они видны только при выборе «Все роли», а их перцентили посчитаны среди всей позиции.";
 }
 
 function finale() {
