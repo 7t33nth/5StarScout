@@ -145,6 +145,7 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .mode button[aria-pressed="true"]{background:var(--turf);color:#fff}
 .mode button[data-mode="past"][aria-pressed="true"]{background:var(--ink);color:var(--page);border:3px double var(--page)}
 #map .filters{max-width:640px}
+@media (min-width:641px){#map .filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* легенда под графиками */
 .scatter.key .mid{stroke:var(--muted);stroke-width:2}
 .map-legend{list-style:none;padding:0;margin:14px 0 6px;display:grid;gap:6px;max-width:none}
