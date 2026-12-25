@@ -128,6 +128,7 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 .scatter circle.first.faded{fill-opacity:.15}
 .scatter circle.hot,.chart.in .scatter circle.hot{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none;animation:none}
 .scatter text.name{font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none}
+#map-pos{margin-top:8px}
 .roles{margin-top:8px}
 .roles.seasons button{padding:4px 14px;font-size:.9rem}
 .map-pair figcaption b{color:var(--ink)}

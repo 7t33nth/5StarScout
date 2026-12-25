@@ -52,9 +52,11 @@ function shotSummary(shots) {
 }
 
 /* ---------- Список ---------- */
+/* Кнопки сезона стоят над списком и над картой, состояние у них общее. */
 function seasonButtons() {
-  $("seasons").innerHTML = DATA.seasons.map((s, i) =>
+  const html = DATA.seasons.map((s, i) =>
     `<button type="button" data-i="${i}" aria-pressed="${i === state.season}">${esc(title(s))}${s.experiment ? " (эксперимент)" : ""}</button>`).join("");
+  $("seasons").innerHTML = $("map-seasons").innerHTML = html;
 }
 
 function filtered() {
@@ -118,7 +120,7 @@ function scatter() {
   $("map-role").innerHTML = [["", { name: "Все" }], ...Object.entries(roles)].map(([key, r]) =>
     `<button type="button" data-role="${key}" aria-pressed="${key === state.mapRole}">${r.name}</button>`).join("");
   $("map-count").textContent = `${title(s)}, ${who}: ${players.length}, из них жёлтых ${best}${first ? " и красная точка" : ""}.`
-    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "");
+    + (!role && unknown ? ` Без точной роли: ${unknown}.` : "") + (s.experiment ? " Это эксперимент, точность не заявляется." : "");
   const heading = role ? role.title || `${role.name} ${axes.name.toLowerCase()}` : axes.name;
   $("scatter-title").innerHTML = `<b>${heading}: ${axes.x.title.toLowerCase()} и ${axes.y.title.toLowerCase()}</b>`;
   $("scatter-axes").innerHTML = `Вправо: ${axes.x.text}.<br>Вверх: ${axes.y.text}.<br>Это средние перцентили, пунктир 50 это середина среди игроков своей роли.`;
@@ -280,9 +282,10 @@ function leagueOptions() {
 }
 
 /* ---------- События ---------- */
-$("seasons").addEventListener("click", (e) => {
+function pickSeason(e) {
   const button = e.target.closest("button");
   if (!button) return;
+  const bar = e.currentTarget, before = bar.getBoundingClientRect().top;
   state.season = Number(button.dataset.i);
   // на карте сразу показываем позицию первого места, чтобы красная точка была видна
   state.mapPos = season().players[0].pos;
@@ -290,7 +293,11 @@ $("seasons").addEventListener("click", (e) => {
   seasonButtons();
   leagueOptions();
   reset();
-});
+  // список выше мог стать короче или длиннее: нажатая кнопка остаётся на своём месте
+  scrollBy({ top: bar.getBoundingClientRect().top - before, behavior: "instant" });
+  bar.querySelector(`[data-i="${state.season}"]`).focus({ preventScroll: true });
+}
+["seasons", "map-seasons"].forEach((id) => $(id).addEventListener("click", pickSeason));
 // фильтр позиции над списком переключает и карту
 $("pos").addEventListener("input", () => { if ($("pos").value) { state.mapPos = $("pos").value; state.mapRole = ""; } });
 ["q", "league", "pos"].forEach((id) => $(id).addEventListener("input", reset));
