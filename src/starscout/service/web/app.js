@@ -594,8 +594,22 @@ function how() {
   else $("how-parts").textContent = "Разбор балла сейчас недоступен: данные изменились после записи списка.";
 }
 
+// круги шагов идут с равным расстоянием: всем закрытым шагам даём высоту самого высокого
+function evenSteps() {
+  const steps = [...document.querySelectorAll("#how .how>li")];
+  steps.forEach(li => li.style.minHeight = "");
+  if (!matchMedia("(min-width:641px)").matches) return;  // на телефоне всё в один столбец
+  const height = (li, selector) => li.querySelector(selector).offsetHeight;
+  const tallest = Math.max(...steps.map(li => Math.max(height(li, ".how-text") + height(li, "summary") + 10, height(li, ".how-pic"))
+    + parseFloat(getComputedStyle(li).paddingBottom)));
+  steps.forEach(li => li.style.minHeight = `${Math.ceil(tallest)}px`);
+}
+
 hero();
 how();
+evenSteps();
+document.fonts.ready.then(evenSteps);
+addEventListener("resize", evenSteps);
 leagueOptions();
 seasonButtons();
 render();

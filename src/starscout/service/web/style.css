@@ -268,6 +268,14 @@ code{font:.8rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .funnel b,.diverge b{font-variant-numeric:tabular-nums;text-align:right}
 .funnel i{grid-column:1/-1;height:10px;width:var(--w);border-radius:0 5px 5px 0;background:var(--blue)}
 .funnel li:last-child i{background:var(--yellow)}
+/* воронка строками «подпись, столбик, число», чтобы быть не выше соседних картинок */
+@media (min-width:861px){
+  #how-funnel{display:grid;grid-template-columns:max-content minmax(30px,1fr) max-content;gap:6px 10px}
+  #how-funnel li{grid-column:1/-1;grid-template-columns:subgrid;align-items:center;margin:0}
+  #how-funnel span{grid-area:1/1;white-space:nowrap}
+  #how-funnel i{grid-area:1/2}
+  #how-funnel b{grid-area:1/3}
+}
 .versus li:first-child i{background:var(--yellow)}
 .versus li:last-child i{background:var(--simple)}
 .diverge li{display:grid;grid-template-columns:14.5rem minmax(60px,1fr) 3.4rem;gap:10px;align-items:center;margin-bottom:6px;line-height:1.25}
@@ -390,9 +398,11 @@ html:has(dialog[open]){overflow:hidden}
   .glossary article{flex-basis:calc(50% - 7px)}
   .under-map,.is-past .under-map{grid-template-columns:minmax(0,1fr);grid-template-areas:"legend" "result" "about";grid-template-rows:none}
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:28px}
-  .how>li{grid-template-columns:56px minmax(0,1fr);grid-template-rows:none}
-  .how-pic{grid-column:2;grid-row:auto;margin-top:12px}
-  .how details,.how details[open]{grid-column:2;grid-row:auto}
+  .how>li{grid-template-columns:56px minmax(0,1fr) minmax(0,44%);column-gap:16px}
+  /* в узкой колонке справа столбик переносим под подпись, чтобы всё помещалось */
+  .how-pic .diverge li{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+  .how-pic .diverge>li>i{grid-column:1/-1;grid-row:2}
+  .timeline-seasons{grid-template-columns:repeat(5,1fr)}
   .map-pair{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
@@ -423,10 +433,11 @@ html:has(dialog[open]){overflow:hidden}
   .dock button{padding:8px 9px}
   .dock #to-top{display:none}
   .dock select{font-size:.85rem}
-  .how>li{grid-template-columns:minmax(0,1fr);gap:0}
+  .how>li{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:0}
   .how>li::before{grid-row:auto;width:44px;height:44px;font-size:1.6rem}
   .how>li::after{display:none}
-  .how-pic,.how details,.how details[open]{grid-column:1}
+  .how-pic,.how details,.how details[open]{grid-column:1;grid-row:auto}
+  .how-pic{margin-top:12px}
   .how-more{padding:14px}
   .timeline-seasons{grid-template-columns:repeat(5,1fr)}
   .diverge li{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
