@@ -103,7 +103,7 @@ def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: d
                threat: pd.Series | None = None, journal_commit: str = "main", not_found: dict | None = None,
                out: Path = SITE, second: pd.DataFrame | None = None, second_not_found: int | None = None,
                second_threat: pd.Series | None = None, maps: dict | None = None, maps_year: int = 2026,
-               exam_rows: list[dict] | None = None) -> Path:
+               exam_rows: list[dict] | None = None, how: dict | None = None) -> Path:
     """entries — записи журнала; threat — xT за сезон 2025/26 по player_id.
 
     second — таблица вторых дивизионов: карточки экспериментального списка сравнивают внутри неё.
@@ -127,7 +127,7 @@ def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: d
     photos = json.loads(PHOTOS.read_text(encoding="utf-8")) if PHOTOS.exists() else {}
     payload = {"seasons": seasons, "past": past, "exam": exam_data(report), "built": str(date.today()), "repo": REPO,
                "photos": {k: v for k, v in photos.items() if k in listed},
-               "maps": maps or {}, "maps_year": maps_year}
+               "maps": maps or {}, "maps_year": maps_year, "how": how}
     out.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "style.css", "charts.js", "app.js"):
         shutil.copyfile(WEB / name, out / name)

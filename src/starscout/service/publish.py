@@ -8,6 +8,7 @@ from ..config import ROOT
 from ..dataset import build_full
 from ..evaluation.exam import load_exam_data
 from .exam_map import exam_rows
+from .explain import how_data
 from .forecast import LIVE_SEASON, live_rows, s6_missing, with_live_season
 from .maps import season_maps
 from .record import PUBLIC
@@ -21,7 +22,8 @@ def publish_site(out: Path = SITE) -> Path:
     history = build_full()[0]
     df, missing = with_live_season(history)
     # xT в PitchAPI свой для каждого матча: складываем и переносим на ID Transfermarkt
-    rows = live_rows(history)[0].dropna(subset=["player_id"]).drop_duplicates("pitch_id")
+    live = live_rows(history)[0]
+    rows = live.dropna(subset=["player_id"]).drop_duplicates("pitch_id")
     second, second_pairs = second_table(history)
     pairs = dict(zip(rows.pitch_id, rows.player_id, strict=True))
     xt = read_pitchapi().groupby("player_id")["possession_value.xt_total"].sum()
@@ -43,5 +45,7 @@ def publish_site(out: Path = SITE) -> Path:
     positions = load_positions()  # роли нужны только для картинок: прогнозы уже записаны в журнале
     df, second = add_roles(df, positions), add_roles(second, positions)
     past = exam_rows(load_exam_data())
+    entry = json.loads((PUBLIC / "2025-26.json").read_text(encoding="utf-8"))
+    how = how_data(df, live, entry, LIVE_SEASON)
     return build_site(df, entries, report, dict(zip(sums[1::2], sums[::2], strict=True)), threat,
-                      commit, not_found, out, second, second_lost(second), second_threat, maps, LIVE_SEASON, past)
+                      commit, not_found, out, second, second_lost(second), second_threat, maps, LIVE_SEASON, past, how)

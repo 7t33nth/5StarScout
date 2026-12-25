@@ -5,6 +5,7 @@
 """
 import numpy as np
 import pandas as pd
+from sklearn.pipeline import Pipeline
 
 from ..analytics.bridge import read_pitchapi
 from ..config import CUTOFF, HORIZON, MAX_AGE, MIN_MINUTES, PRICE_MAX, PRICE_MIN, RAW
@@ -25,8 +26,14 @@ def decision_date(season: int) -> pd.Timestamp:
     return pd.Timestamp(f"{season}-{CUTOFF}")
 
 
-def predict(df: pd.DataFrame, season: int) -> pd.DataFrame:
-    """Список кандидатов сезона. Обучение только на целях, известных строго до даты решения."""
+def candidates(df: pd.DataFrame, season: int) -> pd.DataFrame:
+    """Кто проходит отбор в список сезона."""
+    return df[(df.season == season) & (df.age <= MAX_AGE) & (df.minutes >= MIN_MINUTES)
+              & df.price_now.between(PRICE_MIN, PRICE_MAX)]
+
+
+def fit(df: pd.DataFrame, season: int) -> tuple[Pipeline, list[str], pd.DataFrame]:
+    """Модель для списка сезона. Обучение только на целях, известных строго до даты решения."""
     columns = list(feature_sets(df).values())[-1]
     fut, fut_date = f"price_{HORIZON}y", f"date_{HORIZON}y"
     train = df[df[fut].notna() & df.price_now.notna() & (df.age <= MAX_AGE) & (df.minutes >= 600)
@@ -35,8 +42,13 @@ def predict(df: pd.DataFrame, season: int) -> pd.DataFrame:
     assert train[fut_date].max() < decision_date(season) and train.season.max() < season, "Утечка из будущего"
     target = np.log(train[fut] / train.price_now)
     model = ridge().fit(train[columns], target - target.groupby(train.season).transform("median"))
-    test = df[(df.season == season) & (df.age <= MAX_AGE) & (df.minutes >= MIN_MINUTES)
-              & df.price_now.between(PRICE_MIN, PRICE_MAX)]
+    return model, columns, train
+
+
+def predict(df: pd.DataFrame, season: int) -> pd.DataFrame:
+    """Список кандидатов сезона."""
+    model, columns, _ = fit(df, season)
+    test = candidates(df, season)
     assert (test.date_now <= decision_date(season)).all(), "Оценка позже даты решения"
     out = test.assign(score=model.predict(test[columns])).sort_values("score", ascending=False)
     return out.assign(rank=range(1, len(out) + 1)).reset_index(drop=True)

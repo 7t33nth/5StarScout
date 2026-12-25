@@ -561,7 +561,40 @@ const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
 new IntersectionObserver(([entry]) => { listVisible = entry.isIntersecting; dock(); }).observe($("list"));
 new IntersectionObserver(([entry]) => { $("topbar").classList.toggle("shown", !entry.isIntersecting); }).observe($("top"));
 
+/* «Как это работает»: числа и графики на примере первого игрока списка. */
+function bars(items, digits) {
+  const max = Math.max(...items.map(([, v]) => Math.abs(v)));
+  return items.map(([label, v]) => `<li class="${v < 0 ? "down" : "up"}"><span>${esc(label)}</span>
+    <i aria-hidden="true"><i style="--w:${(Math.abs(v) / max * 50).toFixed(1)}%"></i></i>
+    <b>${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v), digits)}</b></li>`).join("");
+}
+
+function how() {
+  const h = DATA.how;
+  if (!h) { $("how").hidden = true; return; }
+  const entry = DATA.seasons.find((s) => !s.experiment && s.cutoff.startsWith("2026"));
+  const count = (n) => n.toLocaleString("ru-RU");
+  const label = (year) => `${year - 1}/${String(year).slice(2)}`;
+  const [total, found, young, played, final] = h.funnel;
+  const values = {
+    name: h.name, club: `«${h.club}»`, band: h.price_band, plain: plain(h.name), lost: `${count(total - found)} ${plural(total - found, "полевой игрок", "полевых игрока", "полевых игроков")}`,
+    method: h.method === "name_club" ? "по имени и клубу" : "по похожему имени и клубу",
+    features: h.features, train_rows: count(h.train_rows),
+    train_seasons: `с ${label(h.train_seasons[0])} по ${label(h.train_seasons[1])}`,
+    final, score: num(h.score, 3), start: num(h.start), sha: entry.sha256.slice(0, 12), check: day(entry.check_date),
+  };
+  document.querySelectorAll("[data-how]").forEach((el) => { el.textContent = values[el.dataset.how]; });
+  document.querySelector("[data-how-link]").href = entry.file;
+  $("how-funnel").innerHTML = [["Полевые игроки пяти лиг", total], ["Нашлись на Transfermarkt", found],
+    ["До 25 лет", young], ["От 900 минут", played], ["Цена €0,5–10 млн", final]]
+    .map(([text, n]) => `<li><span>${text}</span><b>${count(n)}</b><i style="--w:${(n / total * 100).toFixed(1)}%"></i></li>`).join("");
+  $("how-stats").innerHTML = bars(Object.entries(h.stats), 1);
+  if (h.parts) $("how-contrib").innerHTML = bars(Object.entries(h.parts).sort((a, b) => b[1] - a[1]), 2);
+  else $("how-parts").textContent = "Разбор балла сейчас недоступен: данные изменились после записи списка.";
+}
+
 hero();
+how();
 leagueOptions();
 seasonButtons();
 render();
@@ -575,4 +608,4 @@ setInterval(tick, 1000);
 // вкладка вернулась из фона: не ждём следующей секунды
 document.addEventListener("visibilitychange", tick);
 percentileGlyph();
-document.querySelectorAll(".chart, .glossary article, .steps").forEach((el) => seen.observe(el));
+document.querySelectorAll(".chart, .glossary article").forEach((el) => seen.observe(el));
