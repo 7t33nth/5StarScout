@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>5StarScout: candidates to rise in Transfermarkt value</title>
+<meta name="description" content="Forecasts of which young footballers' Transfermarkt value will rise over two years, and a log that will check them in 2027.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23155c3b'/><path d='M16 6l2.9 6.2 6.6.8-4.9 4.600 1.300 6.600L16 21l-5.900 3.200 1.300-6.600L6.500 13l6.600-.800z' fill='%23f4c531'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="bar-nav" id="topbar" aria-label="Sections">
+  <div class="wrap">
+    <div class="bar-links">
+      <a class="logo" href="#top">5StarScout</a>
+    <a href="#list">Lists</a><a href="#map">Map</a><a href="#trust">Can you trust it</a><a href="#how">How it works</a><a href="#journal">Forecast log</a>
+    </div>
+    <a class="lang" href="../" lang="ru" hreflang="ru" aria-label="Русская версия">RU</a>
+    <button type="button" class="bar-glossary" id="open-glossary" data-open="glossary" aria-haspopup="dialog">Glossary</button>
+  </div>
+</nav>
+
+<header class="hero turf" id="top">
+  <a class="lang hero-lang" href="../" lang="ru" hreflang="ru">Русский</a>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Whose Transfermarkt value will rise within two years</h1>
+      <p class="lead">The model takes young footballers from the five big European leagues and puts them in order
+        by the player's individual statistics. The forecast is written down once. Two years later you can see where it went wrong.</p>
+      <p class="hero-actions"><a class="btn solid" href="#list">See the lists</a><a class="btn" href="#trust">Can you trust it</a></p>
+      <ol class="clocks" id="clocks"></ol>
+    </div>
+    <div class="spotlight" id="spotlight"></div>
+  </div>
+</header>
+
+<main>
+  <section id="list" class="wrap" aria-labelledby="list-title">
+    <div class="head">
+      <div>
+        <h2 id="list-title">Candidates to rise in value</h2>
+        <p>Outfield players aged 25 or under, with at least 900 minutes in a season, with a Transfermarkt value from €0.5 to €10m.
+          Tap a player: inside there is a profile, and from the 2025/26 season shots and zones on the pitch as well.
+          <button type="button" class="hint" popovertarget="hint-list" aria-label="Who is not on the list">?</button><span class="hint-box" popover id="hint-list"></span></p>
+      </div>
+      <div class="summary" id="list-summary"></div>
+    </div>
+    <div class="seasons" id="seasons" role="group" aria-label="Season"></div>
+    <p class="note" id="season-note"></p>
+    <div class="experiment" id="experiment" hidden>
+      <p><strong>This is an experiment, no accuracy is claimed.</strong> The model was trained only on the top five leagues; nobody has tested it on
+        second divisions. The exam results below do not relate to this list. The first check is in July 2028.
+        <button type="button" class="hint" popovertarget="hint-second" aria-label="What is wrong with second-division values">?</button><span class="hint-box" popover id="hint-second">Fresh values are not available for everyone and are often from the winter: part of the growth may have happened before the forecast date.</span></p>
+    </div>
+    <div class="filters">
+      <label>Search<input id="q" type="search" placeholder="Player or club" autocomplete="off"></label>
+      <label>League<select id="league"><option value="">All leagues</option></select></label>
+      <label>Position<select id="pos"><option value="">All positions</option><option value="DF">Defenders</option>
+        <option value="MF">Midfielders</option><option value="FW">Forwards</option></select></label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ol class="players" id="rows"></ol>
+    <div class="list-actions" id="actions">
+      <button type="button" class="btn solid" id="next">Next 10</button>
+      <button type="button" class="btn" id="all">Show all</button>
+    </div>
+    <div class="dock" id="dock" hidden>
+      <button type="button" id="collapse">Collapse</button>
+      <select id="jump" aria-label="Jump to a place in the list"></select>
+      <button type="button" id="to-top">Back to top of list</button>
+      <button type="button" id="to-end">To the end</button>
+    </div>
+  </section>
+
+  <section id="map" class="wrap" aria-labelledby="map-title">
+    <div class="head">
+      <div>
+        <h2 id="map-title">Candidate map</h2>
+        <p id="map-lead"></p>
+        <div class="mode" id="map-mode" role="group" aria-label="What to show on the map">
+          <button type="button" data-mode="forecast"><b>Forecasts</b><span>the answer is not known yet</span></button>
+          <button type="button" data-mode="past"><b>Exam</b><span>the answer is already known</span></button>
+        </div>
+      </div>
+      <div class="summary" id="map-summary" aria-live="polite"></div>
+    </div>
+    <div class="filters">
+      <label>Season <select id="map-season"></select></label>
+      <label>Position <select id="map-pos"><option value="DF">Defenders</option><option value="MF">Midfielders</option><option value="FW">Forwards</option></select></label>
+      <div class="field"><span><label for="map-role">Role on the pitch</label> <button type="button" class="hint" popovertarget="hint-role" aria-label="Where the roles come from">?</button><span class="hint-box" popover id="hint-role">The role is taken from the current Transfermarkt profile, not from that season. Players without an exact role are visible only when "All roles" is selected.</span></span><select id="map-role"></select></div>
+    </div>
+    <p class="note" id="map-count" aria-live="polite"></p>
+    <div class="map-pair" id="maps-row">
+      <figure class="chart">
+        <figcaption id="scatter-title"></figcaption>
+        <div id="scatter"></div>
+      </figure>
+      <figure class="chart">
+        <figcaption><b>Age and Transfermarkt value</b></figcaption>
+        <div id="ages"></div>
+      </figure>
+    </div>
+    <div class="under-map">
+      <ul class="map-legend" id="map-legend"></ul>
+      <div id="map-result" hidden></div>
+      <ul class="map-about note" id="map-about"></ul>
+    </div>
+    <div class="why" id="why-yellow">
+      <h3>Why aren't the yellow ones always the best?</h3>
+      <p>The first chart shows how a player is playing now, while the model looks for who will rise more in value. The forecast is most influenced
+          by value, age and minutes on the pitch; the rest of the statistics refine it.</p>
+      <p>In the 2025/26 list, players aged 21 or under make up 21% of the list, but 17 of the 26 yellow dots.</p>
+      <p>The model's relationship is weak (0.32 in the exam), so some of the yellow dots will turn out to be mistakes.</p>
+    </div>
+  </section>
+
+  <section id="trust" class="band" aria-labelledby="trust-title">
+    <div class="wrap">
+      <h2 id="trust-title">Can you trust it</h2>
+      <p>Yes, but with care. Before these lists the model sat an exam on two seasons that nobody had looked at before it.
+        The rules were written down in advance, and it was run once.</p>
+      <h3>How closely the order in the list matched reality</h3>
+      <p>The number is called rank correlation. 0 means a random order, 1 a perfect one. We compared the model
+        with a simpler one that knows only age, position, league, Transfermarkt value and how that value changed over a year.</p>
+      <div class="chart bars" id="bars"></div>
+      <p>Individual player statistics helped in both seasons. Even so, 0.32 is a weak relationship: an individual forecast often does not come true.</p>
+      <h3>What happened to the top 10% of the list</h3>
+      <div class="outcomes" id="outcomes"></div>
+      <p><b>Here the result is ambiguous.</b> In the 2022/23 season the top of the simple model rose more in value than
+        the top of the full model. In 2023/24 it was the other way round. The model is better at ordering the whole list than at guessing future stars.</p>
+      <div class="why" id="why-top">
+        <h3>Why the top of the full model did worse in 2022/23</h3>
+        <p>Back then 33 players made it into the top 10%. Of them, 13 fell in value under the full model and 10 under the simple one: a difference of three
+          people. Eight doubled in value, against 12. In such a small group this could be chance: if you
+          reshuffle the set of players, the difference in the share that fell in value varies from −12 to +24 percentage points.
+          In 2023/24 it is the other way round: 11 falling against 13.</p>
+        <p>Over the two exam seasons together, 24 and 23 players out of 64 fell in value, so almost the same, while the
+          total Transfermarkt value rose more under the full model: ×1.90 against ×1.69. This is analysis with hindsight.
+          It does not change the exam result and does not prove a reliable advantage at the very top.</p>
+        <figure class="chart bars">
+          <figcaption><b>How many players fell in value in the top 10% of the list</b></figcaption>
+          <div id="why-bars"></div>
+          <figcaption>Fewer means better. 2022/23 is the only one of the five seasons where the full model does worse here.
+            The model saw the development seasons while being tuned, so only the exam seasons count as evidence.</figcaption>
+        </figure>
+      </div>
+      <details class="table-view"><summary>The same numbers as a table</summary>
+        <div class="scroll"><table class="exam"><thead><tr><th scope="col">Season and group</th>
+          <th scope="col">Total value rose</th><th scope="col">Doubled in value</th><th scope="col">Fell in value</th></tr></thead>
+          <tbody id="exam-rows"></tbody></table></div>
+      </details>
+      <h3>What is important to remember</h3>
+      <ul class="caveats">
+        <li><b>0.32</b>The relationship is weak: an individual forecast often goes wrong.</li>
+        <li><b>Value</b>This is about the rise in Transfermarkt value, not a transfer fee.</li>
+        <li><b>3 positions</b>The model does not tell a central defender from a full-back.</li>
+      </ul>
+      <p><button type="button" class="btn" data-open="limits" aria-haspopup="dialog">All limitations</button></p>
+    </div>
+  </section>
+
+  <section id="how" class="wrap" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p>Let's go through the whole model with one player: <span data-how="name"></span> from the club <span data-how="club"></span>, number one in the 2025/26 list.</p>
+    <ol class="how">
+      <li>
+        <div class="how-text"><h3>Collecting statistics and values</h3><p>We need two things: what the player did on the pitch over a season and how much he was worth on Transfermarkt.</p></div>
+        <div class="how-pic"><dl class="sources"><div><dt>Season statistics</dt><dd><span data-how="name"></span>, <span data-how="club"></span></dd></div><div><dt>Value on 15 July</dt><dd><span data-how="name"></span>, <span data-how="band"></span></dd></div></dl></div>
+        <details><summary>More<span class="sr">: collecting statistics and values</span></summary><div class="how-more">
+          <p><b>Statistics.</b> The seasons from 2017/18 to 2024/25 are taken from the open FBref datasets. For 2025/26 we use PitchAPI: a service that returns football statistics when a program asks for them.</p>
+          <p><b>Values.</b> Transfermarkt valuation history from the open datasets. For 15 July we take the latest valuation no later than that day and no older than 400 days.</p>
+          <p><b>How we know it is the same person.</b> The sources have no shared player number, and names are written differently. So first we strip accents and capital letters: "<span data-how="name"></span>" becomes "<span data-how="plain"></span>". Then we compare the year of birth. PitchAPI has no date of birth, so there we compare the club: <span data-how="name"></span> was found <span data-how="method"></span>.</p>
+          <p>If any doubt remains, we leave the player out. Because of this, in the 2025/26 season <span data-how="lost"></span> were not found, mostly those who played little.</p>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>Selecting the candidates</h3><p>We keep the young, those who played a lot and are not yet expensive: they have room to grow.</p></div>
+        <div class="how-pic"><ul class="funnel" id="how-funnel"></ul></div>
+        <details><summary>More<span class="sr">: selecting the candidates</span></summary><div class="how-more">
+          <p><b>25 or under.</b> That is 25 inclusive, with age counted at the start of the season. This cut-off was chosen before the final test of the model. At first the project was designed for players under 21, but that lost those who break through later, for example Viktor Gyökeres. This is the author's decision, not a number tuned on the data: we did not compare other cut-offs.</p>
+          <p><b>At least 900 minutes.</b> That is ten full matches. Over a shorter spell the numbers are too random: a couple of good moments change the whole picture. We also checked other thresholds, 450 and 1350 minutes: the model's advantage stays.</p>
+          <p><b>Value from €0.5 to 10m.</b> These limits were written into the project rules before the exam and have not changed since.</p>
+          <p>For training the model the rules are slightly looser (from 600 minutes, value from €0.3 to €20m), so that there are more examples.</p>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>Turning play into comparable numbers</h3><p>"Five tackles" on their own say nothing. The model looks at how much better or worse a player is than others in his position.</p></div>
+        <div class="how-pic"><p class="pic-title"><span data-how="name"></span> and the average forward</p><ul class="diverge" id="how-stats"></ul></div>
+        <details><summary>More<span class="sr">: turning play into comparable numbers</span></summary><div class="how-more">
+          <p><b>Per 90 minutes.</b> First we recalculate everything per match, so that someone who played longer does not look better just because of that.</p>
+          <p><b>z-score.</b> This number says how much a player differs from the average in his position in the same season. 0 means "like the average", +1 "noticeably above", minus "below average".</p>
+          <p><b>Why no further than +3 and −3.</b> Sometimes a player stands out from everyone in one thing. If such a number were left as it is, one measure could skew the forecast for that player. So anything above +3 is recorded as +3, and anything below −3 as −3: "much above or below average", and that is enough. It affects few: in the 2025/26 season about <span data-how="clipped"></span>% of values went past the limit. </p>
+          <p>Three is the usual cut-off in statistics; we did not tune it by calculation. At ±2 we would stop telling apart those who are simply very strong and those who stand out completely. And at ±5 clipping hardly affects anything. Later we checked on the seasons from 2019/20 to 2021/22 what happens with ±2, with ±5 and with no clipping at all: the forecast accuracy is almost the same.</p>
+          <p><b>All in all the model has <span data-how="features"></span> features.</b> A feature is one number about a player:</p>
+          <ul>
+            <li>age, position, league;</li>
+            <li>value now and how it has changed over a year;</li>
+            <li>minutes and starts;</li>
+            <li>15 measures of play: goals, assists, shots, work with the ball, defending;</li>
+            <li>the team's share of touches of the ball and the usual value of the club's players.</li>
+          </ul>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>The model learns from the past</h3><p>It is shown players from older seasons together with what happened to their value two years later. It works out how important each feature is.</p></div>
+        <div class="how-pic"><p class="bignum"><span data-how="train_rows"></span></p><p>examples with a known answer, seasons <span data-how="train_seasons"></span></p></div>
+        <details><summary>More<span class="sr">: the model learns from the past</span></summary><div class="how-more">
+          <p><b>What we predict.</b> By how many times the value will change over two years compared with an ordinary player of the same season. That way a general rise or fall of the market does not get in the way.</p>
+          <p><b>How the forecast is built.</b> It is a ridge regression, that is a sum:</p>
+          <p class="formula">score = starting value + contribution<sub>1</sub> + contribution<sub>2</sub> + …</p>
+          <p>A feature's contribution is its weight multiplied by how much the player differs from the average.</p>
+          <p>Regression picks the weights so as to make as few mistakes as possible on the examples. The word ridge means there is a penalty for weights that are too large: otherwise the model would memorise random coincidences. It chooses the strength of the penalty itself on the training examples.</p>
+          <p><b>Why not something more complicated.</b> We tried LightGBM: a lot of little chains of "if… then…" questions. The simple sum ranked the players better. Average result over three development seasons (2019/20, 2020/21 and 2021/22):</p>
+          <ul class="funnel versus">
+            <li><span>Ridge</span><b>0.310</b><i style="--w:31%"></i></li>
+            <li><span>LightGBM</span><b>0.281</b><i style="--w:28.1%"></i></li>
+          </ul>
+          <p class="note">This is rank correlation: 0 means a random order, 1 a perfect one.</p>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>We do not let it peek</h3><p>The model must not know the future, otherwise the test would be a cheat.</p></div>
+        <div class="how-pic"><ol class="timeline-seasons" aria-label="Which season was used for what">
+            <li class="learn">17/18<span class="sr">: training</span></li><li class="learn">18/19<span class="sr">: training</span></li>
+            <li class="dev">19/20<span class="sr">: development check</span></li><li class="dev">20/21<span class="sr">: development check</span></li><li class="dev">21/22<span class="sr">: development check</span></li>
+            <li class="exam">22/23<span class="sr">: exam</span></li><li class="exam">23/24<span class="sr">: exam</span></li>
+            <li class="ahead">24/25<span class="sr">: forecast</span></li><li class="ahead">25/26<span class="sr">: forecast</span></li>
+          </ol>
+          <ul class="timeline-key" aria-hidden="true"><li class="learn">training</li><li class="dev">development check</li><li class="exam">exam</li><li class="ahead">forecast</li></ul></div>
+        <details><summary>More<span class="sr">: we do not let it peek</span></summary><div class="how-more">
+          <p><b>Only what was already known.</b> When building the list for a season, the model gets only information that existed by 15 July. If a value from the future ends up in the training examples, the program stops with an error.</p>
+          <p><b>A lock on the exam.</b> We set aside the 2022/23 and 2023/24 seasons for one honest test. Until the rules were fixed with the protocol-frozen tag in the code history, the program refused even to calculate the future values of these players. Then the exam was run once. The results are above, in the section <a href="#trust">"Can you trust it"</a>.</p>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>We put the candidates in order</h3><p>The model turns all the numbers about a player (<span data-how="features"></span> of them) into one, his score. Then everyone is put in order by score: the higher it is, the higher the place.</p></div>
+        <div class="how-pic"><p class="bignum">No. 1</p><p><span data-how="name"></span>: score <span data-how="score"></span>, the highest of <span data-how="final"></span></p></div>
+        <details><summary>More<span class="sr">: we put the candidates in order</span></summary><div class="how-more">
+          <p><b>How the score is produced.</b> With each feature (<span data-how="features"></span> of them) the model does the same:</p>
+          <ol>
+            <li>looks at how much the player differs from the average player from past seasons;</li>
+            <li>multiplies that difference by the feature's weight, that is, by how important it is according to past seasons;</li>
+            <li>gets a contribution: plus or minus.</li>
+          </ol>
+          <p>Then it adds up all the contributions and adds the starting value, the same for everyone. That is the score.</p>
+          <p><b>Example: age.</b> <span data-how="name"></span>: <span data-how="age"></span>, while the average player from past seasons: <span data-how="mean_age"></span>. The weight for age is negative (the older the player, the less growth the model expects), so the fact that he is younger gives him <span data-how="age_part"></span>.</p>
+          <p><b>How the place is chosen.</b> The scores of all <span data-how="final"></span> candidates are calculated in the same way, and the list is sorted from largest to smallest. Our player has <span data-how="score"></span>, the one next to him <span data-how="second"></span>, so he is first. The score is not euros or per cent: it is needed only to compare players with each other.</p>
+          <div id="how-parts">
+          <p><b>What the score of <span data-how="name"></span> is made of.</b> Here are all the contributions, gathered into groups. To the right, what raised the score; to the left, what lowered it.</p>
+          <ul class="diverge" id="how-contrib"></ul>
+          <p><b>Total.</b> All the contributions together give <span data-how="sum"></span>. The starting value <span data-how="start"></span> is added to them, and the result is the score <span data-how="score"></span>. The starting value is the score of the most ordinary player, with all features average: that is where the count begins for everyone. If you add up the numbers from the chart by hand, the answer may be out by 0.001: each of them is rounded.</p>
+          <p>Why is it not zero? Zero is growth exactly in the middle: half the players in a season rise more, half less. But the starting value is calculated from the mean, and a few players who multiplied in value pull it a little above the middle.</p>
+          <p><b>What are aerial duels?</b> This is an ordinary football measure: the ball flies through the air, two opponents jump for it, and it is counted for the one who touches it first. <span data-how="name"></span> wins <span data-how="air"></span> of them per 90 minutes, while the average forward wins <span data-how="air_mean"></span>. In past seasons, of two similar players the one who won more aerial duels rose slightly more in value, and the model remembered that. This is a relationship in the data, not a proven cause.</p>
+          <p>Usually the forecast is most influenced by minutes, value and age. But on aerial duels this player hits the +3 cap from step 3, so they gave the biggest plus. And "Value now" pulls down: the more expensive a player already is, the harder it is for him to multiply in value.</p>
+          <p class="note">The chart shows how the model calculates, not why the value will rise.</p>
+          </div>
+        </div></details>
+      </li>
+      <li>
+        <div class="how-text"><h3>We write the list into the log</h3><p>The list goes into a public log before the answer is known. It can no longer be quietly rewritten.</p></div>
+        <div class="how-pic"><div class="receipt"><p><b>1. <span data-how="name"></span></b>, <span data-how="band"></span></p><p>recorded on <span data-how="made"></span></p><p>check on <span data-how="check"></span></p></div></div>
+        <details><summary>More<span class="sr">: we write the list into the log</span></summary><div class="how-more">
+          <p><b>What is recorded.</b> For each player the place, the score, the value range and the date of that value. For the whole list, the date it was compiled and the versions of the code and data.</p>
+          <p><b>What happens next.</b> On <span data-how="check"></span> the real values will appear next to the forecast. The forecast itself is not corrected, even if it turns out to be wrong.</p>
+          <p><b>An important caveat.</b> The lists were compiled in December 2026 from data as of 15 July of their year.</p>
+          <p>All the recorded lists and the way to check that they have not been rewritten are below, in the <a href="#journal">"Forecast log"</a>.</p>
+        </div></details>
+      </li>
+    </ol>
+  </section>
+
+  <section id="journal" class="wrap" aria-labelledby="journal-title">
+    <h2 id="journal-title">Forecast log</h2>
+    <p>Here are the lists themselves from the last step. A recorded list no longer changes. It sits in a public repository together with a checksum:
+      that is a fingerprint of the file, and if you change even one letter it becomes different.</p>
+    <figure class="chart"><div id="timeline"></div></figure>
+    <div class="entries" id="journal-entries"></div>
+  </section>
+</main>
+
+<footer class="turf">
+  <div class="wrap final">
+    <div id="countdown">
+      <p class="big days"><span id="final-days"></span><span id="final-days-word"></span></p>
+      <p class="clock" aria-hidden="true"><span><b class="big" id="final-h"></b>hours</span>
+        <span><b class="big" id="final-m"></b>minutes</span><span><b class="big" id="final-s"></b>seconds</span></p>
+    </div>
+    <p class="big days" id="due" hidden>Time to check</p>
+    <p id="final-text"></p>
+    <p class="hero-actions"><a class="btn solid" href="#list">Back to the lists</a><a class="btn" id="repo">Code and rules on GitHub</a></p>
+    <details class="credits"><summary>Data sources and photo credits</summary>
+      <p>Individual player statistics: FBref (via the open dataset on Kaggle) and PitchAPI. Shots and zones on the pitch: PitchAPI. Values: Transfermarkt, from open exports.
+        Photos: Wikimedia Commons, under free licences. On this site they are cropped at the edges.</p>
+      <ul id="credits"></ul>
+    </details>
+    <p class="note" id="built"></p>
+  </div>
+</footer>
+
+<dialog id="glossary" aria-labelledby="glossary-title">
+  <div class="card-bar"><h2 id="glossary-title">Glossary in pictures</h2>
+    <button type="button" data-close aria-label="Close the glossary">✕</button></div>
+  <div class="glossary">
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" id="g-percentile"></svg>
+        <h4>Percentile</h4><p>The share of players in the same role (for example central defenders) that a player has beaten. 90 means "better than 90 out of 100".</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="line" d="M10 8H150M40 8V44H120V8M62 8V22H98V8M66 44Q80 56 94 44"/>
+          <circle class="goal" cx="80" cy="26" r="10"/><circle class="shot" cx="58" cy="52" r="5"/><circle class="shot" cx="116" cy="66" r="2.5"/></svg>
+        <h4>xG and npxG</h4><p>Expected goals: how many an average player would have scored with the same shots. The bigger the circle, the more certain the goal. npxG excludes penalties.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="move" d="M24 70L96 40"/><path class="move dash" d="M96 40L130 16"/><circle class="shot" cx="24" cy="70" r="6"/><circle class="shot" cx="96" cy="40" r="6"/><circle class="goal" cx="132" cy="15" r="7"/></svg>
+        <h4>xAG</h4><p>The same for passes: how many goals a player's passes into shooting positions should have produced.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="move" d="M16 72L52 56L92 62L122 30"/><circle class="shot" cx="52" cy="56" r="6"/><circle class="shot" cx="92" cy="62" r="6"/><circle class="goal" cx="124" cy="28" r="8"/></svg>
+        <h4>Actions before a shot</h4><p>The team's last two actions before a shot in which the player took part.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="line" d="M80 6V84M150 25H126V65H150"/><path class="move" d="M24 62L116 36"/><path class="head" d="M126 33L112 29L116 43Z"/><circle class="shot" cx="24" cy="62" r="6"/></svg>
+        <h4>Progressive passes and carries</h4><p>Those that noticeably move the ball towards the opponents' goal.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <rect class="z1" x="10" y="8" width="35" height="74"/><rect class="z2" x="45" y="8" width="35" height="74"/><rect class="z3" x="80" y="8" width="35" height="74"/><rect class="z4" x="115" y="8" width="35" height="74"/></svg>
+        <h4>xT, threat</h4><p>How much a player moves the ball into more dangerous zones. It is not part of the forecast: over two seasons it did not help predict a rise in value. It exists only for 2025/26.</p></article>
+      <article><svg viewBox="0 0 160 90" aria-hidden="true" class="mini-pitch">
+          <path class="shape-a" d="M62 10L92 34L84 70L48 76L34 40Z"/><path class="shape-b" d="M100 14L130 36L124 68L90 80L74 44Z"/></svg>
+        <h4>Similar in style</h4><p>Players in the same position with a similar ratio of measures. 1 means a complete match of the pattern of play.</p></article>
+    </div>
+</dialog>
+<dialog id="limits" aria-labelledby="limits-title">
+  <div class="card-bar"><h2 id="limits-title">All limitations</h2>
+    <button type="button" data-close aria-label="Close the list of limitations">✕</button></div>
+  <div class="dialog-body">
+      <h4 class="weak-group">Data</h4>
+      <div class="weak">
+        <article><h5>Value is an opinion</h5><p>The Transfermarkt value is the opinion of the site's community, not a transfer fee.</p></article>
+        <article><h5>Not every player was found</h5><p>Some players could not be found on Transfermarkt, and they are not in the lists: <span id="not-found"></span>.</p></article>
+        <article><h5>For 2025/26 a different source</h5><p>The model was trained on player statistics from FBref, while for the 2025/26 season they come from a different source, PitchAPI. Their measures are close but not identical, and there has been no exam on this mixture.</p></article>
+        <article><h5>Second divisions are an experiment</h5><p>The model was not trained or tested on these leagues. Fresh values are not available for everyone there: we take only those listed since August 2025, so many players did not make it into the list. The values in it are often from the winter, and part of the growth after them may have happened before the forecast date.</p></article>
+      </div>
+      <h4 class="weak-group">Model and lists</h4>
+      <div class="weak">
+        <article><h5>The lists were compiled with hindsight</h5><p>All the lists were compiled in December 2026. The model did not see values listed after the forecast date.</p></article>
+        <article><h5>Only three positions</h5><p>The model distinguishes defender, midfielder and forward. Roles are not part of the forecast; that is an idea for the next version of the model.</p></article>
+        <article><h5>Few players from the Premier League</h5><p>Values there are often above €10m, so few make it into the lists.</p></article>
+        <article><h5>No future value</h5><p>The model does not state a future value.</p></article>
+      </div>
+      <h4 class="weak-group">Site</h4>
+      <div class="weak">
+        <article><h5>Roles come from the current profile</h5><p>Roles (for example central or wide) are needed on the site for comparison. They come from the current Transfermarkt profile, not from that season.</p></article>
+        <article id="no-role"><h5>Not everyone has an exact role</h5><p></p></article>
+        <article><h5>Shot and zone maps are not everywhere</h5><p>They exist only from the 2025/26 season: there is no free data for past seasons.</p></article>
+      </div>
+  </div>
+</dialog>
+<dialog id="card" aria-labelledby="card-name"></dialog>
+<div class="tip" id="tip" role="status" hidden></div>
+<noscript><p class="wrap">The lists need JavaScript.</p></noscript>
+<script src="../data.js"></script>
+<script src="../charts.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

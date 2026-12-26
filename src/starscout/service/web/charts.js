@@ -2,11 +2,17 @@
 /* Рисунки в SVG: профиль игрока, поле с ударами, тепловая карта, карта кандидатов, шкала времени.
    Цвета берутся из style.css, поэтому светлая и тёмная темы работают сами. */
 
+/* Два языка на одном коде: страница en/index.html объявляет lang="en", русская остаётся lang="ru". */
+const EN = document.documentElement.lang === "en";
+const L = (ru, en) => (EN ? en : ru);
+/* Диапазоны цены лежат в data.js по-русски, на английской странице переводим только при показе. */
+const bandName = (s) => L(s, s.replace(/(\d),(\d)/g, "$1.$2").replace(" млн", "m"));
+
 const GROUPS = [
-  { cls: "g-attack", title: "Удар и голевые передачи", axes: { goals: "Голы", npxg: "npxG", assists: "Ассисты", xag: "xAG" } },
-  { cls: "g-create", title: "Созидание", axes: { key_passes: "Ключевые пасы", sca: "Действия до удара" } },
-  { cls: "g-move", title: "Продвижение мяча", axes: { prog_passes: "Пасы вперёд", prog_carries: "Ведения вперёд", take_ons_won: "Обводки", touches: "Касания" } },
-  { cls: "g-defend", title: "Оборона", axes: { tackles: "Отборы", int_blocks: "Перехваты и блоки", recoveries: "Возвраты мяча", aerials_won: "Верховые" } },
+  { cls: "g-attack", title: L("Удар и голевые передачи", "Shooting and assists"), axes: { goals: L("Голы", "Goals"), npxg: "npxG", assists: L("Ассисты", "Assists"), xag: "xAG" } },
+  { cls: "g-create", title: L("Созидание", "Chance creation"), axes: { key_passes: L("Ключевые пасы", "Key passes"), sca: L("Действия до удара", "Shot-creating actions") } },
+  { cls: "g-move", title: L("Продвижение мяча", "Ball progression"), axes: { prog_passes: L("Пасы вперёд", "Forward passes"), prog_carries: L("Ведения вперёд", "Forward carries"), take_ons_won: L("Обводки", "Take-ons"), touches: L("Касания", "Touches") } },
+  { cls: "g-defend", title: L("Оборона", "Defending"), axes: { tackles: L("Отборы", "Tackles"), int_blocks: L("Перехваты и блоки", "Interceptions and blocks"), recoveries: L("Возвраты мяча", "Ball recoveries"), aerials_won: L("Верховые", "Aerial duels") } },
 ];
 
 const f1 = (x) => Math.round(x * 10) / 10;
@@ -30,7 +36,7 @@ function radarSvg(stats) {
   }).join("");
   const rings = [25, 50, 75, 100].map((r) => `<circle class="ring" r="${r}"/>`).join("");
   const label = axes.map((a) => `${a.label} ${stats[a.key]}`).join(", ");
-  return `<svg class="radar" viewBox="-190 -138 380 276" role="img" aria-label="Процентили: ${label}">${rings}${slices}</svg>`;
+  return `<svg class="radar" viewBox="-190 -138 380 276" role="img" aria-label="${L("Процентили", "Percentiles")}: ${label}">${rings}${slices}</svg>`;
 }
 
 /* Половина поля с ударами, ворота сверху. Координаты PitchAPI: x 0…105, y 0…68, атака к x = 105,
@@ -62,24 +68,24 @@ function heatSvg(cells) {
 
 const mean = (stats, keys) => keys.reduce((sum, k) => sum + stats[k], 0) / keys.length;
 /* Оси карты кандидатов: у каждой позиции свои. Значение на оси это среднее перцентилей из списка. */
-const DEFENCE = { title: "Оборона", text: "отборы, перехваты и блоки, возвраты мяча, верховые", keys: ["tackles", "int_blocks", "recoveries", "aerials_won"] };
-const PROGRESS = { title: "Продвижение мяча", text: "пасы вперёд, ведения вперёд, обводки, касания", keys: ["prog_passes", "prog_carries", "take_ons_won", "touches"] };
-const CREATE = { title: "Создание моментов", text: "ассисты, xAG, ключевые пасы, действия до удара", keys: ["assists", "xag", "key_passes", "sca"] };
-const SCORING = { title: "Голевая угроза", text: "голы и npxG", keys: ["goals", "npxg"] };
+const DEFENCE = { title: L("Оборона", "Defending"), text: L("отборы, перехваты и блоки, возвраты мяча, верховые", "tackles, interceptions and blocks, recoveries, aerial duels"), keys: ["tackles", "int_blocks", "recoveries", "aerials_won"] };
+const PROGRESS = { title: L("Продвижение мяча", "Ball progression"), text: L("пасы вперёд, ведения вперёд, обводки, касания", "forward passes, forward carries, take-ons, touches"), keys: ["prog_passes", "prog_carries", "take_ons_won", "touches"] };
+const CREATE = { title: L("Создание моментов", "Chance creation"), text: L("ассисты, xAG, ключевые пасы, действия до удара", "assists, xAG, key passes, shot-creating actions"), keys: ["assists", "xag", "key_passes", "sca"] };
+const SCORING = { title: L("Голевая угроза", "Goal threat"), text: L("голы и npxG", "goals and npxG"), keys: ["goals", "npxg"] };
 const MAP_AXES = {
-  DF: { name: "Защитники", of: "защитников", x: DEFENCE, y: PROGRESS },
-  MF: { name: "Полузащитники", of: "полузащитников", x: PROGRESS, y: CREATE },
-  FW: { name: "Нападающие", of: "нападающих", x: SCORING, y: CREATE },
+  DF: { name: L("Защитники", "Defenders"), of: L("защитников", "defenders"), x: DEFENCE, y: PROGRESS },
+  MF: { name: L("Полузащитники", "Midfielders"), of: L("полузащитников", "midfielders"), x: PROGRESS, y: CREATE },
+  FW: { name: L("Нападающие", "Forwards"), of: L("нападающих", "forwards"), x: SCORING, y: CREATE },
 };
 /* Роли внутри позиции. У опорных полузащитников свои оси: их работа это оборона и начало атаки. */
 const ROLES = {
-  DF: { c: { name: "Центральные", one: "центральный защитник", peers: "центральных защитников" },
-        w: { name: "Фланговые", one: "фланговый защитник", peers: "фланговых защитников" } },
-  MF: { d: { name: "Опорные", one: "опорный полузащитник", peers: "опорных полузащитников", x: DEFENCE, y: PROGRESS },
-        c: { name: "Центральные", one: "центральный полузащитник", peers: "центральных полузащитников" },
-        a: { name: "Атакующие и фланги", title: "Атакующие и фланговые полузащитники", one: "атакующий полузащитник", peers: "атакующих и фланговых полузащитников" } },
-  FW: { c: { name: "Центральные", one: "центральный нападающий", peers: "центральных нападающих" },
-        w: { name: "Фланговые", one: "фланговый нападающий", peers: "фланговых нападающих" } },
+  DF: { c: { name: L("Центральные", "Centre-backs"), one: L("центральный защитник", "centre-back"), peers: L("центральных защитников", "centre-backs") },
+        w: { name: L("Фланговые", "Full-backs"), one: L("фланговый защитник", "full-back"), peers: L("фланговых защитников", "full-backs") } },
+  MF: { d: { name: L("Опорные", "Defensive"), one: L("опорный полузащитник", "defensive midfielder"), peers: L("опорных полузащитников", "defensive midfielders"), x: DEFENCE, y: PROGRESS },
+        c: { name: L("Центральные", "Central"), one: L("центральный полузащитник", "central midfielder"), peers: L("центральных полузащитников", "central midfielders") },
+        a: { name: L("Атакующие и фланги", "Attacking and wide"), title: L("Атакующие и фланговые полузащитники", "Attacking and wide midfielders"), one: L("атакующий полузащитник", "attacking midfielder"), peers: L("атакующих и фланговых полузащитников", "attacking and wide midfielders") } },
+  FW: { c: { name: L("Центральные", "Central"), one: L("центральный нападающий", "centre-forward"), peers: L("центральных нападающих", "centre-forwards") },
+        w: { name: L("Фланговые", "Wide"), one: L("фланговый нападающий", "wide forward"), peers: L("фланговых нападающих", "wide forwards") } },
 };
 const roleOf = (p) => (p.role ? ROLES[p.pos][p.role] : null);
 
@@ -89,7 +95,12 @@ const dotAttrs = (p, top, active) =>
 const dotRadius = (p, top) => (p.rank === 1 ? 9 : p.rank <= top ? 7 : 5);
 
 /* Итог экзамена виден и по цвету, и по форме: треугольник вверх, круг, треугольник вниз, пустой круг. */
-const OUTCOMES = { double: "подорожал вдвое или больше", up: "подорожал меньше чем вдвое или не изменился в цене", down: "подешевел", none: "нет цены через два года" };
+const OUTCOMES = {
+  double: L("подорожал вдвое или больше", "value doubled or more"),
+  up: L("подорожал меньше чем вдвое или не изменился в цене", "value rose less than double or held"),
+  down: L("подешевел", "value fell"),
+  none: L("нет цены через два года", "no value two years later"),
+};
 
 function outcomeMark(kind, cx, cy, r, attrs) {
   const x = Number(cx), y = Number(cy);
@@ -120,7 +131,7 @@ function scatterSvg(players, top, active, axes) {
     const [cx, cy] = at(first), right = cx < W - 170;
     name = `<text class="name" x="${right ? cx + 13 : cx - 13}" y="${cy + 5}" text-anchor="${right ? "start" : "end"}">${esc(first.name)}</text>`;
   }
-  return `<svg class="scatter" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="${axes.name}: ${axes.x.title} и ${axes.y.title}">
+  return `<svg class="scatter" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="${axes.name}: ${axes.x.title} ${L("и", "and")} ${axes.y.title}">
     <path class="axis" d="M${pad} ${pad}V${H - pad}H${W - pad}"/><path class="mid" d="M${x(50)} ${pad}V${H - pad}M${pad} ${y(50)}H${W - pad}"/>
     <text x="${W - pad}" y="${H - 10}" text-anchor="end">${axes.x.title} →</text>
     <text transform="translate(20 ${pad}) rotate(-90)" text-anchor="end">${axes.y.title} →</text>
@@ -152,11 +163,11 @@ function ageSvg(players, top, active, ages) {
       dot(p, top, active, f1(x0 + (i % cols + 0.5) * step), f1(y0 - (Math.floor(i / cols) + 0.5) * step), size)).join("");
   }).join("");
   const rows = PRICE_BANDS.map((band, i) => `<path class="mid" d="M${left} ${f1(H - bottom - (i + 1) * cellH)}H${W - 6}"/>
-    <text x="${left - 8}" y="${f1(H - bottom - (i + 0.5) * cellH + 5)}" text-anchor="end">${band.replace(" млн", "")}</text>`).join("");
+    <text x="${left - 8}" y="${f1(H - bottom - (i + 0.5) * cellH + 5)}" text-anchor="end">${bandName(band).replace(L(" млн", "m"), "")}</text>`).join("");
   const labels = ages.map((age, i) => `<text x="${f1(left + (i + 0.5) * cellW)}" y="${H - bottom + 18}" text-anchor="middle">${age}</text>`).join("");
-  return `<svg class="scatter ages" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="Возраст и цена кандидатов">
+  return `<svg class="scatter ages" viewBox="0 0 ${W} ${H + 8}" role="img" aria-label="${L("Возраст и цена кандидатов", "Candidates by age and value")}">
     <path class="axis" d="M${left} ${up}V${H - bottom}H${W - 6}"/>${rows}${labels}
-    <text x="${W - 6}" y="${H + 3}" text-anchor="end">Возраст, лет →</text><text transform="translate(20 ${up}) rotate(-90)" text-anchor="end">Цена, млн € →</text>
+    <text x="${W - 6}" y="${H + 3}" text-anchor="end">${L("Возраст, лет", "Age")} →</text><text transform="translate(20 ${up}) rotate(-90)" text-anchor="end">${L("Цена, млн €", "Value, € m")} →</text>
     ${dots}</svg>`;
 }
 
@@ -173,11 +184,11 @@ function timelineSvg(seasons, title) {
     const dot = live ? `<circle class="pulse" cx="${done}" cy="${y}" r="7"/><circle class="now-dot" cx="${done}" cy="${y}" r="7"/>` : "";
     // подписи рисуются первыми, чтобы их обводка не закрывала полосу и точки
     return `<text x="${a}" y="${y - 10}">${title(s)}</text>
-      <text class="soft" x="${b}" y="${y - 10}" text-anchor="end"><tspan class="long">проверка: </tspan>июль ${s.check_date.slice(0, 4)}</text>
+      <text class="soft" x="${b}" y="${y - 10}" text-anchor="end"><tspan class="long">${L("проверка", "check")}: </tspan>${L("июль", "July")} ${s.check_date.slice(0, 4)}</text>
       <path class="span" d="M${a} ${y}H${b}"/><path class="done" d="M${a} ${y}H${done}"/>${flow}
       <circle class="done-dot" cx="${a}" cy="${y}" r="6"/><circle class="check" cx="${b}" cy="${y}" r="6"/>${dot}`;
   }).join("");
   const height = 34 + seasons.length * 52;
-  const today = now > from && now < to ? `<path class="today" d="M${x(now)} 4V${height - 34}"/><text x="${x(now)}" y="${height - 14}" text-anchor="middle">сегодня</text>` : "";
-  return `<svg class="timeline" viewBox="0 0 ${W} ${height}" role="img" aria-label="Даты прогнозов и проверок">${today}${rows}</svg>`;
+  const today = now > from && now < to ? `<path class="today" d="M${x(now)} 4V${height - 34}"/><text x="${x(now)}" y="${height - 14}" text-anchor="middle">${L("сегодня", "today")}</text>` : "";
+  return `<svg class="timeline" viewBox="0 0 ${W} ${height}" role="img" aria-label="${L("Даты прогнозов и проверок", "Forecast and check dates")}">${today}${rows}</svg>`;
 }
