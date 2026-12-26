@@ -129,7 +129,8 @@ def build_site(df: pd.DataFrame, entries: list[dict], report: dict, checksums: d
                "photos": {k: v for k, v in photos.items() if k in listed},
                "maps": maps or {}, "maps_year": maps_year, "how": how}
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "charts.js", "app.js"):
+    (out / "en").mkdir(exist_ok=True)
+    for name in ("index.html", "en/index.html", "style.css", "charts.js", "app.js"):
         shutil.copyfile(WEB / name, out / name)
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/")
     (out / "data.js").write_text(f"window.DATA={text};\n", encoding="utf-8")

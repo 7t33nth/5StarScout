@@ -48,6 +48,9 @@ button:disabled{cursor:default;opacity:.4}
 .bar-nav a{text-decoration:none;color:var(--ink);padding:11px 0;font-size:.95rem}
 .bar-nav a:hover{text-decoration:underline}
 .bar-nav .logo{font:800 1.5rem var(--display);margin-right:auto}
+/* переключатель языка: в верхней панели и в углу первого экрана, где панели ещё нет */
+.bar-nav a.lang{flex:none;font-size:.9rem;font-weight:700;padding:6px 4px}
+.hero-lang{display:block;width:fit-content;margin:-24px 20px 8px auto;font-weight:500;padding:6px 0}
 
 .hero{padding:40px 0 56px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:center}
@@ -180,6 +183,7 @@ input,select{background:var(--panel);border:1px solid var(--simple);border-radiu
 /* режим экзамена: двойная рамка и подпись на каждом графике */
 .is-past .map-pair .chart{border:4px double var(--ink)}
 .is-past .map-pair .chart::before{content:"ЭКЗАМЕН, ОТВЕТ ИЗВЕСТЕН";align-self:flex-start;background:var(--ink);color:var(--page);font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:6px;margin-bottom:8px}
+:lang(en) .is-past .map-pair .chart::before{content:"EXAM, ANSWER KNOWN"}
 .badge{background:#fff;color:#0b3d27;font-weight:700;border-radius:6px;padding:2px 10px}
 .map-pair figcaption b{color:var(--ink)}
 .chart.in .scatter circle{animation:pop .5s var(--ease) both;animation-delay:calc(var(--i) * 9ms)}
