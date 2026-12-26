@@ -6,6 +6,7 @@ env
 
 # Документы
 *.md
+!README.md
 !RESEARCH_PROTOCOL.md
 !TRANSFER_CHECK_PLAN.md
 
