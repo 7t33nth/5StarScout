@@ -628,8 +628,43 @@ function evenSteps() {
   steps.forEach(li => li.style.minHeight = `${Math.ceil(tallest)}px`);
 }
 
+// «Подробнее» выезжает и сворачивается плавно. Если в системе включено «меньше движения», браузер открывает сразу.
+function slideDetails(details) {
+  const summary = details.querySelector("summary"), box = details.querySelector(".how-more");
+  const sides = ["height", "paddingTop", "paddingBottom", "marginTop", "borderTopWidth", "borderBottomWidth", "opacity"];
+  const snapshot = () => Object.fromEntries(sides.map((side) => [side, getComputedStyle(box)[side]]));
+  const folded = Object.fromEntries(sides.map((side) => [side, side === "opacity" ? 0 : "0px"]));
+  let running = [], closing = false;
+  summary.addEventListener("click", (event) => {
+    if (calm.matches) return;
+    event.preventDefault();
+    const wasOpen = details.open;
+    const from = wasOpen ? snapshot() : folded, moved = wasOpen ? getComputedStyle(details).transform : null;
+    running.forEach((animation) => animation.cancel());
+    closing = wasOpen && !closing;
+    // открытая плашка занимает другое место в сетке: кнопку не дёргаем, а плавно ведём от старого места к новому
+    const top = () => summary.getBoundingClientRect().top - details.parentElement.getBoundingClientRect().top;
+    details.open = false;
+    const closedTop = top();
+    details.open = true;
+    const shift = top() - closedTop;
+    const timing = { duration: 350, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" };
+    const slide = box.animate([from, closing ? folded : snapshot()], timing);
+    const move = details.animate([{ transform: moved ?? `translateY(${-shift}px)` }, { transform: `translateY(${closing ? -shift : 0}px)` }], timing);
+    box.style.overflow = "hidden";
+    running = [slide, move];
+    slide.onfinish = () => {
+      if (closing) details.open = false;
+      closing = false;
+      box.style.overflow = "";
+      running.forEach((animation) => animation.cancel());
+    };
+  });
+}
+
 hero();
 how();
+document.querySelectorAll("#how details").forEach(slideDetails);
 evenSteps();
 document.fonts.ready.then(evenSteps);
 addEventListener("resize", evenSteps);
